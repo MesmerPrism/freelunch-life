@@ -27,3 +27,27 @@ import is limited to the files under data/ and
 tools/ named in RERUN.md. BSD notices for the BioFVM and PhysiCell components
 used by the public modeling artifacts are under notices/. LeanBio remains
 linked at its pinned public commit.
+
+Current public workbench
+------------------------
+The fixed 3D viewer uses one simulated PhysiCell snapshot of 859 cells.
+The browser recomputes passive voltage from the released edges, parameters
+and initial patches. The graph comparison keeps each cell's degree fixed
+across the selected graphs. The LeanBio example uses a separate bistable
+model with its own equation and proof assumptions.
+
+The growth workspace follows a separate 24-hour PhysiCell simulation.
+The recorded 66-minute split above is a focused pass through one simulated
+division. The electrical traces and payoff in these views are model outputs.
+
+The BETSE example uses the default BETSE configuration and its exported
+cell-average membrane voltage. The microscopy viewer shows licensed
+fluorescence crops, reconstructed centroid positions and inferred labels.
+Each example retains its own cell identities, coordinates and clock.
+
+Source details
+lab/fixed/SOURCE-MANIFEST.json
+lab/tools/growth/provenance.md
+lab/tools/betse/provenance.md
+lab/tools/observed/provenance.md
+RERUN.md

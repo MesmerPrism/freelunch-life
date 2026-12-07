@@ -1,0 +1,46 @@
+{
+  "viewer": "fixed-spheroid-workbench",
+  "runtime": "static HTML/CSS/JavaScript with vendored Three.js 0.182.0 and a canvas fallback",
+  "embed": [
+    "lab/fixed/index.html?mode=passive&embed=1",
+    "lab/fixed/index.html?mode=stimulus&embed=1"
+  ],
+  "publicInputs": [
+    {
+      "path": "data/fixed-replay.json",
+      "role": "PhysiCell geometry, stored passive traces, model parameters"
+    },
+    {
+      "path": "data/degree-matched-edge-lists.json",
+      "role": "exact 200/400/800/1200 edge-list cases and seed groups"
+    }
+  ],
+  "model": {
+    "source": "PhysiCell 1.14.2",
+    "stepSeconds": 0.0005,
+    "displaySamples": 101,
+    "displayRangeMs": [
+      0,
+      800
+    ]
+  },
+  "contracts": [
+    "same-origin freelunch:height postMessage",
+    "data-testid=spheroid-workbench",
+    "data-viewer-identity=fixed-spheroid-{mode}"
+  ],
+  "dependencies": [
+    {
+      "name": "three",
+      "version": "0.182.0",
+      "license": "MIT",
+      "path": "lab/fixed/renderer/vendor",
+      "source": "https://www.npmjs.com/package/three/v/0.182.0"
+    }
+  ],
+  "rendererSource": {
+    "component": "lab/fixed/renderer/renderer.js",
+    "sha256": "4e225abf001f29519f7162885e2f891485bb67f20fbd4a8715bd0f2bfc2e8ae1"
+  },
+  "privateInputs": []
+}

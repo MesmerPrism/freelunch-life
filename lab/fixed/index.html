@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spheroid workbench | freelunch.life</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="workbench" data-testid="spheroid-workbench">
+      <header class="topbar" data-embed-hide>
+        <div class="brand">freelunch<span>.life</span></div>
+        <div class="mode-label" id="modeLabel">PASSIVE REPLAY</div>
+        <div class="source-tag">PHYSICELL 1.14.2 · FIXED GEOMETRY</div>
+      </header>
+
+      <section class="workspace">
+        <div class="stage-column">
+          <div class="stage-head" data-embed-hide>
+            <div>
+              <p class="eyebrow">3D SPHEROID WORKBENCH</p>
+              <h1 id="modeTitle">Voltage through a spheroid</h1>
+              <p class="lede" id="modeDescription">
+                Inspect the stored passive replay and its exact coupling topology.
+              </p>
+            </div>
+            <div class="stage-meta">
+              <span class="live-dot"></span><span id="loadState">Loading fixture…</span>
+            </div>
+          </div>
+
+          <div class="viewport-shell">
+            <canvas
+              id="viewport"
+              aria-label="Interactive 3D spheroid viewport"
+              tabindex="0"
+            ></canvas>
+            <div class="viewport-hint" id="rendererStatus">
+              WEBGL · DRAG orbit · SHIFT+DRAG pan · WHEEL zoom · CLICK select
+            </div>
+            <div class="legend" aria-label="Voltage legend">
+              <div class="legend-title">ΔV (mV)</div>
+              <div class="legend-bar"></div>
+              <div class="legend-scale"><span>32</span><span>16</span><span>0</span></div>
+            </div>
+            <div class="axis">
+              <span class="axis-z">z</span><span class="axis-y">y</span><span class="axis-x">x</span
+              ><i class="axis-line axis-line-z"></i><i class="axis-line axis-line-y"></i
+              ><i class="axis-line axis-line-x"></i>
+            </div>
+            <div class="fallback-note" id="fallbackNote" hidden>
+              Canvas fallback active · projection remains keyboard and pointer accessible.
+            </div>
+          </div>
+
+          <section class="controls" aria-label="Viewport controls">
+            <div class="control-row primary-controls">
+              <button
+                class="control-button accent"
+                id="playButton"
+                type="button"
+                aria-pressed="false"
+              >
+                ▶ <span>Play</span>
+              </button>
+              <button class="control-button" id="resetButton" type="button">
+                ↺ <span>Reset</span>
+              </button>
+              <label class="select-control"
+                >View
+                <select id="viewSelect">
+                  <option value="all">All cells</option>
+                  <option value="core">Core only</option>
+                  <option value="seeds">Seeds only</option>
+                </select>
+              </label>
+              <label class="toggle-control"
+                ><input id="sliceToggle" type="checkbox" /><span class="toggle-track"></span
+                ><span>Slice</span></label
+              >
+              <label class="toggle-control"
+                ><input id="edgeToggle" type="checkbox" /><span class="toggle-track"></span
+                ><span>Edges</span></label
+              >
+            </div>
+            <div class="timeline-row">
+              <div class="time-label"><span>TIME</span><strong id="timeValue">0.0 ms</strong></div>
+              <input
+                id="timeline"
+                type="range"
+                min="0"
+                max="100"
+                value="0"
+                step="1"
+                aria-label="Replay time"
+              />
+              <div class="time-end">800 ms</div>
+            </div>
+            <div class="slice-row" id="sliceRow" hidden>
+              <span>SLICE Z</span
+              ><input
+                id="sliceRange"
+                type="range"
+                min="-110"
+                max="110"
+                value="110"
+                step="1"
+                aria-label="Slice plane in microns"
+              /><span id="sliceValue">+110 µm</span>
+            </div>
+            <div class="model-note">
+              Modeled voltage only · PhysiCell 1.14.2 · no experimental data claimed
+            </div>
+          </section>
+
+          <section class="below-stage">
+            <div class="panel graph-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">SELECTED CELL</p>
+                  <h2 id="selectedTitle">Cell 407</h2>
+                </div>
+                <div class="value-readout">
+                  <strong id="selectedVoltage">0.000</strong><span>mV ΔV</span>
+                </div>
+              </div>
+              <canvas id="trace" aria-label="Selected cell voltage trace"></canvas>
+              <div class="graph-axis"><span>0 ms</span><span>400</span><span>800 ms</span></div>
+            </div>
+            <div class="panel inspector-panel">
+              <div class="panel-heading">
+                <div>
+                  <p class="eyebrow">INSPECTOR</p>
+                  <h2>Cell readout</h2>
+                </div>
+                <button id="focusList" class="quiet-button" type="button">Focus list</button>
+              </div>
+              <dl class="readout-grid">
+                <div>
+                  <dt>Position</dt>
+                  <dd id="positionValue">—</dd>
+                </div>
+                <div>
+                  <dt>Radius</dt>
+                  <dd id="radiusValue">—</dd>
+                </div>
+                <div>
+                  <dt>Layer</dt>
+                  <dd id="layerValue">—</dd>
+                </div>
+                <div>
+                  <dt>Degree</dt>
+                  <dd id="degreeValue">—</dd>
+                </div>
+                <div>
+                  <dt>Seed class</dt>
+                  <dd id="seedValue">—</dd>
+                </div>
+                <div>
+                  <dt>At current time</dt>
+                  <dd id="currentValue">—</dd>
+                </div>
+              </dl>
+              <div class="neighbor-block">
+                <div class="subhead">NEIGHBORS <span id="neighborCount">0</span></div>
+                <div id="neighborList" class="neighbor-list">
+                  Select a cell to inspect exact contacts.
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="inspector-rail">
+          <section class="rail-section mode-section">
+            <div class="rail-heading">
+              <span>RUN MODE</span><span class="mode-chip" id="modeChip">PASSIVE</span>
+            </div>
+            <div class="segmented">
+              <button id="passiveButton" class="selected" type="button" aria-pressed="true">
+                Passive</button
+              ><button id="stimulusButton" type="button" aria-pressed="false">Stimulus</button>
+            </div>
+            <div class="patch-label">INITIAL PATCH</div>
+            <div class="segmented patch-segment">
+              <button id="sideButton" class="selected" type="button" aria-pressed="true">
+                Side −X</button
+              ><button id="poleButton" type="button" aria-pressed="false">+Z pole</button>
+            </div>
+            <p class="rail-copy" id="runCopy">
+              Stored voltage replay; graph references remain tied to the published fixture.
+            </p>
+          </section>
+          <section class="rail-section">
+            <div class="rail-heading">
+              <span id="topologyHeading">REFERENCE TOPOLOGY</span
+              ><span id="topologyCount">3,680</span>
+            </div>
+            <div class="case-list" id="caseList"></div>
+            <div class="peak-summary" id="peakSummary">Peak core response: —</div>
+          </section>
+          <section class="rail-section cell-section">
+            <div class="rail-heading"><span>CELL ACCESS</span><span>859</span></div>
+            <label class="search-label" for="cellSearch">Cell ID or seed</label
+            ><input id="cellSearch" type="search" placeholder="e.g. 407" autocomplete="off" />
+            <div class="cell-list" id="cellList" tabindex="0" aria-label="Cells"></div>
+          </section>
+          <section class="rail-section source-section">
+            <div class="rail-heading"><span>SOURCE</span></div>
+            <p class="source-copy">
+              PhysiCell 1.14.2<br />cancer_immune sample<br />space: µm · time: ms
+            </p>
+            <p class="source-note">Modelled voltage only. No experimental data are claimed.</p>
+          </section>
+        </aside>
+      </section>
+      <footer class="footer" data-embed-hide>
+        <span>G gap 7.5e−10 S</span><span>leak 2e−11 S</span><span>C 1e−11 F</span
+        ><span>Heun step 0.5 ms</span><span id="identity">fixture: pending</span>
+      </footer>
+    </main>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
