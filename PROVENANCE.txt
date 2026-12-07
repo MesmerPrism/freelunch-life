@@ -1,0 +1,19 @@
+Voltage across one simulated cell division
+
+This interactive projection uses geometry from a project-generated, instrumented
+PhysiCell cancer-immune simulation. At the logged 66-minute split the simulator
+retains cell ID 165 and creates cell ID 326. The browser holds the before and
+after geometry while displaying the millisecond electrical calculation.
+
+The contacts follow a distance-and-radius rule, and the passive voltage traces
+use chosen electrical parameters. The zero-edge arm uses the same simulated
+geometry and evolves independently. There are no experimental observations
+or clinical data in this export.
+
+PhysiCell 1.14.2, MathCancer/PhysiCell, commit dbd3499250141b27600e91e501c54c46f68f2763.
+https://github.com/MathCancer/PhysiCell/tree/dbd3499250141b27600e91e501c54c46f68f2763
+Ghaffarizadeh et al., PLOS Computational Biology (2018).
+https://doi.org/10.1371/journal.pcbi.1005991
+
+one-division-closeup.csv contains the 19 plotted samples for the focal cells.
+one-division-closeup.svg is a static version of the voltage plot.
