@@ -1,0 +1,61 @@
+{
+  "replay_source_sha256": "0c4f299fa4d8b0afed3ea53b855072433baeb360a7b7b05c1e9a8feb50c2fa34",
+  "rows": [
+    {
+      "seed": 713,
+      "edges": 2218,
+      "peak_mv": 1.2120162082870405,
+      "time_s": 0.112,
+      "stored_summary_delta_mv": 1.6177437167641529e-10
+    },
+    {
+      "seed": 714,
+      "edges": 2218,
+      "peak_mv": 1.1025984810379106,
+      "time_s": 0.112,
+      "stored_summary_delta_mv": 1.4523804381383343e-10
+    },
+    {
+      "seed": 715,
+      "edges": 2218,
+      "peak_mv": 1.4095563014371542,
+      "time_s": 0.088,
+      "stored_summary_delta_mv": 4.661411256989823e-10
+    },
+    {
+      "seed": 716,
+      "edges": 2218,
+      "peak_mv": 1.2815668456812737,
+      "time_s": 0.104,
+      "stored_summary_delta_mv": 2.011797395340409e-10
+    },
+    {
+      "seed": 717,
+      "edges": 2218,
+      "peak_mv": 1.2131043849895313,
+      "time_s": 0.096,
+      "stored_summary_delta_mv": 2.6483104598185037e-10
+    },
+    {
+      "seed": 718,
+      "edges": 2218,
+      "peak_mv": 1.1966169194909284,
+      "time_s": 0.112,
+      "stored_summary_delta_mv": 1.4463408248843734e-10
+    },
+    {
+      "seed": 719,
+      "edges": 2218,
+      "peak_mv": 1.3619758644031676,
+      "time_s": 0.088,
+      "stored_summary_delta_mv": 4.6367398809366023e-10
+    },
+    {
+      "seed": 720,
+      "edges": 2218,
+      "peak_mv": 1.215849881916602,
+      "time_s": 0.104,
+      "stored_summary_delta_mv": 2.233051521471907e-10
+    }
+  ]
+}

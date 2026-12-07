@@ -1,0 +1,4 @@
+# Preserve exact bytes for the pinned replay and browser-tested standalone artifacts.
+/data/fixed-replay.json -text
+/children/fixed.html -text
+/children/bistable.html -text

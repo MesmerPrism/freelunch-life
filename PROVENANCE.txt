@@ -17,3 +17,13 @@ https://doi.org/10.1371/journal.pcbi.1005991
 
 one-division-closeup.csv contains the 19 plotted samples for the focal cells.
 one-division-closeup.svg is a static version of the voltage plot.
+
+Guided homepage additions
+-------------------------
+The guided homepage uses the project-generated verified degree-matched result
+summary, fixed replay, exact edge-list inputs, and standalone Python verifier
+from the conference review package. These are modeled replay artifacts. The
+import is limited to the files under data/ and
+tools/ named in RERUN.md. BSD notices for the BioFVM and PhysiCell components
+used by the public modeling artifacts are under notices/. LeanBio remains
+linked at its pinned public commit.

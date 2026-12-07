@@ -1,0 +1,93 @@
+{
+  "scope": "Independent QA. Exactly degree-matched examples from seeded optimization weights and a cross-depth count constraint, not uniformly sampled or independent biological specimens.",
+  "rows": [
+    {
+      "target": 0,
+      "cross_depth": 0,
+      "side": {
+        "peak_mv": 2.106836135044398,
+        "time_s": 0.072,
+        "core_reached": 14,
+        "max_mean_residual_mv": 9.769962616701378e-15
+      },
+      "pole": {
+        "peak_mv": 0.0,
+        "time_s": 0.0,
+        "core_reached": 0,
+        "max_mean_residual_mv": 1.021405182655144e-14
+      }
+    },
+    {
+      "target": 200,
+      "cross_depth": 200,
+      "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "edge_sha256": "70fbf5f33b0f6b8f5ad4e0ffec1b6742df91b7c69fe8b54b4a9777231670fc2c",
+      "side": {
+        "peak_mv": 1.8062233576520232,
+        "time_s": 0.072,
+        "core_reached": 14,
+        "max_mean_residual_mv": 9.769962616701378e-15
+      },
+      "pole": {
+        "peak_mv": 0.48268775196746266,
+        "time_s": 0.384,
+        "core_reached": 14,
+        "max_mean_residual_mv": 9.658940314238862e-15
+      }
+    },
+    {
+      "target": 400,
+      "cross_depth": 400,
+      "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "edge_sha256": "8d8034bc1249bc40f148cad6d110c4bacaec513715b2f51e80b069c5c9e8278c",
+      "side": {
+        "peak_mv": 1.619852128445592,
+        "time_s": 0.072,
+        "core_reached": 14,
+        "max_mean_residual_mv": 9.658940314238862e-15
+      },
+      "pole": {
+        "peak_mv": 0.7494027483123084,
+        "time_s": 0.256,
+        "core_reached": 14,
+        "max_mean_residual_mv": 9.658940314238862e-15
+      }
+    },
+    {
+      "target": 800,
+      "cross_depth": 800,
+      "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "edge_sha256": "c31f42f8aa1f91fa9792c8f187a9d5013ee40301cc16d89a218b7c26868bfb9b",
+      "side": {
+        "peak_mv": 1.263705763383886,
+        "time_s": 0.096,
+        "core_reached": 14,
+        "max_mean_residual_mv": 3.3306690738754696e-16
+      },
+      "pole": {
+        "peak_mv": 1.0567568932526807,
+        "time_s": 0.136,
+        "core_reached": 14,
+        "max_mean_residual_mv": 2.220446049250313e-16
+      }
+    },
+    {
+      "target": 1200,
+      "cross_depth": 1200,
+      "solver_status": "Optimization terminated successfully. (HiGHS Status 7: Optimal)",
+      "edge_sha256": "cae261b821d963a47d57483d44fc837b64090be1076079957e901b8cde022d0a",
+      "side": {
+        "peak_mv": 1.0076487508527256,
+        "time_s": 0.16,
+        "core_reached": 14,
+        "max_mean_residual_mv": 2.220446049250313e-16
+      },
+      "pole": {
+        "peak_mv": 1.5295632153502008,
+        "time_s": 0.064,
+        "core_reached": 14,
+        "max_mean_residual_mv": 6.661338147750939e-16
+      }
+    }
+  ]
+}

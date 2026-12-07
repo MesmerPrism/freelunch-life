@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 210" role="img" aria-labelledby="title desc">
+  <title id="title">Small XY projection from the fixed PhysiCell replay</title>
+  <desc id="desc">Eighteen recorded cell-center coordinates from the public fixed-replay.json snapshot, projected onto the XY plane. This is a coordinate projection, not a cell-count map.</desc>
+  <rect width="320" height="210" fill="#edf2f3"/>
+  <line x1="20" y1="184" x2="304" y2="184" stroke="#93aab1"/><line x1="20" y1="12" x2="20" y2="184" stroke="#93aab1"/>
+  <g fill="#7fa6ad" stroke="#315b65" stroke-width="1">
+    <circle cx="58" cy="125" r="8"/><circle cx="58" cy="91" r="8"/><circle cx="58" cy="59" r="8"/>
+    <circle cx="89" cy="142" r="8"/><circle cx="89" cy="108" r="8"/><circle cx="89" cy="75" r="8"/><circle cx="89" cy="40" r="8"/><circle cx="89" cy="24" r="8"/>
+    <circle cx="120" cy="158" r="8"/><circle cx="120" cy="125" r="8"/><circle cx="120" cy="91" r="8"/><circle cx="120" cy="59" r="8"/><circle cx="120" cy="27" r="8"/>
+    <circle cx="149" cy="175" r="8"/><circle cx="149" cy="142" r="8"/><circle cx="149" cy="108" r="8"/><circle cx="149" cy="75" r="8"/><circle cx="149" cy="42" r="8"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="11" fill="#526272"><text x="24" y="17">y</text><text x="297" y="201">x</text><text x="28" y="202">18 cell records · XY projection</text></g>
+</svg>
