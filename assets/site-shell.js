@@ -35,15 +35,15 @@
         '<h3>LeanBio model</h3><p>Preset: bistable · passive option remains available in the viewer.</p><div class="inspector-links"><a href="children/bistable.html">Open bistable viewer ↗</a><a href="https://github.com/fractastical/leanbio/tree/37b99b5bb385779d5e7ed71bc14bfad1b351adac">Pinned proof ↗</a></div>',
     },
     division: {
-      label: 'Follow a division',
-      title: 'Follow a recorded division',
-      summary: 'Switch between the guided growth workspace and the focal 66-minute event.',
+      label: 'Growth and division',
+      title: 'Watch growth, then test one snapshot',
+      summary: 'Play the original 24-hour run. Pause to move one cell and compare its contacts and voltage with the original.',
       route: 'lab/tools/growth/index.html',
-      fallback: 'division.html',
+      fallback: 'lab/tools/growth/index.html',
       source:
-        'This is a modeled 24-hour physiology/payoff workspace. The public division view records a simulated 66-minute event with two held frames: each daughter starts at its arm’s parent voltage, then voltages can diverge with different neighbors.',
+        'The growth replay keeps the saved PhysiCell geometry and its modeled voltages. The snapshot comparison starts the same passive pulse in each layout and recalculates electrical contacts from cell positions.',
       inspector:
-        '<h3>Two held frames</h3><p>Same geometry in both arms. Each daughter starts at its arm’s parent voltage; different neighbors can then produce different voltages.</p><div class="inspector-links"><a href="lab/tools/growth/index.html" data-view-route="lab/tools/growth/index.html">Growth workspace</a><a href="division.html" data-view-route="division.html">66-minute Division</a></div>',
+        '<h3>One saved geometry</h3><p>Choose Compare snapshot while paused. Move one cell, switch between Original and Edited, and read both traces in one chart. Returning to growth clears the edit.</p><div class="inspector-links"><a href="lab/tools/growth/index.html" data-view-route="lab/tools/growth/index.html">Growth and snapshot</a><a href="division.html" data-view-route="division.html">66-minute division</a></div>',
     },
     data: {
       label: 'Try your data',
@@ -132,7 +132,8 @@
     if (event.source !== iframe.contentWindow || event.origin !== location.origin) return;
     var d = event.data || {};
     if (d.type === 'freelunch:height' && Number.isFinite(d.height)) {
-      var height = Math.max(480, Math.min(1200, Math.round(d.height)));
+      var isGrowth = new URL(iframe.src, location.href).pathname.endsWith('/lab/tools/growth/index.html');
+      var height = Math.max(480, Math.min(isGrowth ? 2400 : 1200, Math.round(d.height)));
       if (Math.abs(iframe.getBoundingClientRect().height - height) > 2)
         iframe.style.height = height + 'px';
     }

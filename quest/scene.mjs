@@ -9,7 +9,11 @@ import {
 const PALETTE = ["#235495", "#f5f1e9", "#d7612d"].map((value) => new Color(value));
 const SELECTED = "#ff63ca";
 const MORPHOLOGY = new Color("#95a9b5");
+const CONTACT_COLOR = new Color("#b4e7fb");
+const GAINED_CONTACT = new Color("#63efaf");
+const LOST_CONTACT = new Color("#ffd459");
 const RAY_LENGTH = 4;
+const DRAG_THRESHOLD = 4;
 const PANEL_WIDTH = 1024;
 const PANEL_HEIGHT = 708;
 
@@ -133,7 +137,10 @@ function createPanel() {
   };
 }
 
-export function createScene(canvas, { onPick = () => {}, onAction = () => {}, onSession = () => {} } = {}) {
+export function createScene(canvas, {
+  onPick = () => {}, onAction = () => {}, onSession = () => {},
+  canMove = () => false, onMove = () => {}, onCancel = () => {},
+} = {}) {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, 1.7));
   renderer.outputColorSpace = SRGBColorSpace;
@@ -177,7 +184,7 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
   });
   volume.add(mark);
   const links = new LineSegments(new BufferGeometry(), new LineBasicMaterial({
-    color: "#b4e7fb", depthTest: true, depthWrite: false, clippingPlanes: [],
+    vertexColors: true, depthTest: true, depthWrite: false, clippingPlanes: [],
   }));
   links.renderOrder = 1;
   links.frustumCulled = false;
@@ -289,17 +296,27 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
       mark.scale.setScalar(selected.size);
     }
     const points = [];
+    const colors = [];
+    const changes = new Set(next.changedNeighbors);
+    const changeColor = next.changeKind === "lost" ? LOST_CONTACT : GAINED_CONTACT;
     if (selected) for (const [a, b] of next.edges) {
       if (a !== next.selectedId && b !== next.selectedId) continue;
-      const neighbor = byId.get(a === next.selectedId ? b : a);
-      if (neighbor) points.push(selected.position, neighbor.position);
+      const neighborId = a === next.selectedId ? b : a;
+      const neighbor = byId.get(neighborId);
+      if (neighbor) {
+        const { r, g, b } = changes.has(neighborId) ? changeColor : CONTACT_COLOR;
+        points.push(selected.position, neighbor.position);
+        colors.push(r, g, b, r, g, b);
+      }
     }
     links.geometry.dispose();
     links.geometry = new BufferGeometry().setFromPoints(points);
+    links.geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
     links.visible = points.length > 0;
     updateClip();
     panel.update(next);
     desktopRender();
+    if (drag?.edit && !canContinueEdit(drag.edit)) cancelPointer();
   }
 
   function hitCell() {
@@ -399,6 +416,7 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
   }
 
   function reset() {
+    if (drag?.edit) cancelPointer();
     defaultView(frame?.modeId);
     if (session) {
       placed = false;
@@ -436,6 +454,7 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
   async function enter() {
     if (session) return true;
     if (entering || !navigator.xr?.requestSession) return false;
+    if (drag?.edit) cancelPointer();
     entering = true;
     let requested;
     try {
@@ -462,17 +481,69 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
     return true;
   }
 
+  function desktopRay(event) {
+    const box = canvas.getBoundingClientRect();
+    pointer.set((event.clientX - box.left) * 2 / box.width - 1, 1 - (event.clientY - box.top) * 2 / box.height);
+    raycaster.setFromCamera(pointer, camera);
+    raycaster.far = Infinity;
+    return raycaster.ray;
+  }
+
+  function beginEdit(event) {
+    const ray = desktopRay(event);
+    const hit = hitCell();
+    if (!hit || !canMove(hit.id)) return null;
+    const original = byId.get(hit.id).position.clone();
+    const center = volume.localToWorld(original.clone());
+    const plane = new Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new Vector3()), center);
+    const grip = ray.intersectPlane(plane, new Vector3());
+    if (!grip) return null;
+    return { cellId: hit.id, mode: lastMode, bounds, original, plane, offset: center.sub(grip), previewed: false };
+  }
+
+  function canContinueEdit(edit) {
+    return !session && edit.mode === lastMode && byId.has(edit.cellId) && canMove(edit.cellId);
+  }
+
+  function editedPosition(event, edit) {
+    const point = desktopRay(event).intersectPlane(edit.plane, new Vector3());
+    if (!point) return null;
+    const local = volume.worldToLocal(point.add(edit.offset));
+    return local.divideScalar(edit.bounds.scale).add(edit.bounds.center).toArray();
+  }
+
+  function cancelPointer(pointerId = drag?.id) {
+    if (!drag || drag.id !== pointerId) return;
+    const edit = drag.edit;
+    drag = null;
+    if (edit?.previewed) onCancel(edit.cellId);
+  }
+
   canvas.style.touchAction = "none";
   canvas.addEventListener("pointerdown", (event) => {
-    if (session || drag || event.button !== 0) return;
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false };
+    if (session || entering || drag || event.button !== 0) return;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, dx: 0, dy: 0, moved: false,
+      edit: beginEdit(event) };
     canvas.setPointerCapture?.(event.pointerId);
   });
   canvas.addEventListener("pointermove", (event) => {
     if (session || drag?.id !== event.pointerId) return;
+    const { edit } = drag;
+    if (edit && !canContinueEdit(edit)) {
+      cancelPointer(event.pointerId);
+      return;
+    }
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+    if (!drag.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
     drag.moved = true;
+    if (edit) {
+      const position = editedPosition(event, edit);
+      if (position) {
+        edit.previewed = true;
+        onMove(edit.cellId, position, { commit: false });
+      }
+      return;
+    }
     yaw -= (dx - drag.dx) * 0.008;
     pitch = Math.max(-1.35, Math.min(1.35, pitch + (dy - drag.dy) * 0.008));
     drag.dx = dx;
@@ -481,21 +552,36 @@ export function createScene(canvas, { onPick = () => {}, onAction = () => {}, on
   });
   canvas.addEventListener("pointerup", (event) => {
     if (drag?.id !== event.pointerId) return;
-    const click = !drag.moved && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4;
+    const { edit } = drag;
+    if (edit && !canContinueEdit(edit)) {
+      cancelPointer(event.pointerId);
+      return;
+    }
+    const displacement = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+    const click = !drag.moved && displacement < DRAG_THRESHOLD;
     drag = null;
-    if (!click || session) return;
-    const box = canvas.getBoundingClientRect();
-    pointer.set((event.clientX - box.left) * 2 / box.width - 1, 1 - (event.clientY - box.top) * 2 / box.height);
-    raycaster.setFromCamera(pointer, camera);
-    raycaster.far = Infinity;
+    if (session) return;
+    if (edit && !click) {
+      const position = editedPosition(event, edit);
+      const original = edit.original.clone().divideScalar(edit.bounds.scale).add(edit.bounds.center);
+      if (position && original.distanceToSquared(new Vector3(...position)) > 1e-12) {
+        onMove(edit.cellId, position, { commit: true });
+      } else if (edit.previewed) {
+        onCancel(edit.cellId);
+      }
+      return;
+    }
+    if (!click) return;
+    desktopRay(event);
     const hit = hitCell();
     if (hit) onPick(hit.id);
   });
-  canvas.addEventListener("pointercancel", () => { drag = null; });
-  canvas.addEventListener("lostpointercapture", () => { drag = null; });
+  canvas.addEventListener("pointercancel", (event) => cancelPointer(event.pointerId));
+  canvas.addEventListener("lostpointercapture", (event) => cancelPointer(event.pointerId));
   canvas.addEventListener("wheel", (event) => {
     if (session) return;
     event.preventDefault();
+    if (drag?.edit) return;
     distance = Math.max(0.9, Math.min(5, distance * Math.exp(event.deltaY * 0.001)));
     desktopRender();
   }, { passive: false });

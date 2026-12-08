@@ -80,10 +80,20 @@ try {
               end: () => simulated.end(),
             };
           }
-          window.calls = { picks: [], actions: [], sessions: [] };
-          window.scene = createScene(document.querySelector("canvas"), {
+          const canvas = document.querySelector("canvas");
+          canvas.addEventListener("pointerdown", (event) => { window.lastPointer = event.pointerId; });
+          window.editable = false;
+          window.calls = { picks: [], actions: [], sessions: [], moves: [], canceled: [], policy: [] };
+          window.scene = createScene(canvas, {
             onPick: id => calls.picks.push(id), onAction: action => calls.actions.push(action),
             onSession: active => calls.sessions.push(active),
+            canMove: id => { calls.policy.push(id); return editable && id === 5; },
+            onMove: (id, position, detail) => {
+              calls.moves.push({ id, position, commit: detail.commit });
+              scene.draw({ ...frame, cells: frame.cells.map(cell =>
+                cell[0] === id ? [id, ...position, cell[4]] : cell) });
+            },
+            onCancel: id => { calls.canceled.push(id); scene.draw(frame); },
           });
           window.frame = { cells: [[5,0,0,0,9],[7,22,10,10,9],[8,-20,3,-12,9]],
             voltages: [-65,-75,-55], edges: [[5,7],[5,8]], selectedId: 5, slice: 1,
@@ -116,6 +126,62 @@ try {
   await page.evaluate(() => { scene.reset(); scene.draw(frame); });
   await page.mouse.click(425, 300);
   assert.deepEqual(await page.evaluate(() => calls.picks), [5, 5]);
+
+  await page.evaluate(() => { editable = true; });
+  await page.mouse.click(425, 300);
+  assert.deepEqual(await page.evaluate(() => calls.picks), [5, 5, 5]);
+  assert.deepEqual(await page.evaluate(() => calls.moves), []);
+  await page.mouse.move(428, 307);
+  await page.mouse.down();
+  await page.mouse.move(453, 324);
+  await page.mouse.move(488, 349);
+  await page.mouse.up();
+  const moved = await page.evaluate(() => calls.moves);
+  assert.deepEqual(moved.map(({ id, commit }) => [id, commit]), [[5, false], [5, false], [5, true]]);
+  assert.equal(await page.evaluate(() => calls.picks.length), 3);
+  // Screen-space motion on a camera-parallel plane is the expected linear combination
+  // of camera right and up, with depth set by the selected center rather than the hit surface.
+  const yaw = .21, pitch = .17;
+  const right = [Math.cos(yaw), 0, -Math.sin(yaw)];
+  const up = [-Math.sin(pitch) * Math.sin(yaw), Math.cos(pitch), -Math.sin(pitch) * Math.cos(yaw)];
+  const back = [Math.cos(pitch) * Math.sin(yaw), Math.sin(pitch), Math.cos(pitch) * Math.cos(yaw)];
+  const normalizedCenter = [-1, -5, 1].map((n) => n * 1.08 / 60);
+  const depth = 2.25 - normalizedCenter.reduce((total, n, k) => total + n * back[k], 0);
+  const micronsPerPixel = 2 * depth * Math.tan(49 * Math.PI / 360) / 600 / (1.08 / 60);
+  moved.forEach(({ position }, index) => {
+    const [dx, dy] = index === 0 ? [25, 17] : [60, 42];
+    const expected = right.map((v, k) => (v * dx - up[k] * dy) * micronsPerPixel);
+    assert(position.every((value, k) => Math.abs(value - expected[k]) < 0.00001),
+      `drag position ${position} differs from camera-plane result ${expected}`);
+  });
+
+  async function startEdit() {
+    await page.evaluate(() => { editable = true; calls.moves.length = 0; scene.draw(frame); scene.reset(); });
+    await page.mouse.move(425, 300);
+    await page.mouse.down();
+    await page.mouse.move(455, 315);
+    assert.deepEqual(await page.evaluate(() => calls.moves.map(move => move.commit)), [false]);
+  }
+  await startEdit();
+  await page.evaluate(() => { editable = false; });
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => calls.canceled), [5]);
+  assert.deepEqual(await page.evaluate(() => calls.moves.map(move => move.commit)), [false]);
+  await startEdit();
+  await page.evaluate(() => document.querySelector("canvas").dispatchEvent(
+    new PointerEvent("pointercancel", { pointerId: lastPointer, bubbles: true })));
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => calls.canceled), [5, 5]);
+  assert.deepEqual(await page.evaluate(() => calls.moves.map(move => move.commit)), [false]);
+  await page.evaluate(() => { editable = false; calls.moves.length = 0; scene.draw(frame); scene.reset(); });
+  await page.mouse.move(425, 300);
+  await page.mouse.down();
+  await page.mouse.move(495, 338);
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(() => calls.moves), []);
+  await page.evaluate(() => scene.reset());
+  console.log("Frozen desktop edit: noncentral grip, source-micron offsets, one commit, disabled and canceled moves");
+
   const colors = await page.evaluate(() => {
     const canvas = document.querySelector("canvas");
     function magentaPixels() {

@@ -36,7 +36,11 @@ and initial patches. The graph comparison keeps each cell's degree fixed
 across the selected graphs. The LeanBio example uses a separate bistable
 model with its own equation and proof assumptions.
 
-The growth workspace follows a separate 24-hour PhysiCell simulation.
+The desktop growth workspace follows a separate 24-hour PhysiCell simulation.
+It preserves 98 saved frames, their archived passive voltages and 363 recorded
+division events. Playback uses the original positions. A paused snapshot
+supports a separate original-versus-edited passive pulse comparison with
+inferred contacts. Resuming growth clears the edit.
 The recorded 66-minute split above is a focused pass through one simulated
 division. The electrical traces and payoff in these views are model outputs.
 
@@ -62,9 +66,8 @@ on simulated geometry.
 
 Growth displays the same nine saved 24-hour geometries under both arms.
 Each stage shows its own passive voltage readout at 0.16 modeled seconds.
-The experimental desktop sandbox can offset a cell's recorded trajectory
-and recalculate contacts for the electrical model. PhysiCell supplies the
-underlying trajectories, including those of the surrounding cells.
+The public desktop growth workspace applies positional edits only within a
+paused snapshot. The saved PhysiCell trajectories supply growth playback.
 
 Parent to daughter follows voltage continuously across a 24-second
 PhysiCell capture with held geometry and exact before/after birth
