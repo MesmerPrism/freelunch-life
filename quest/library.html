@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PhysiCell model library | freelunch.life</title>
+    <link rel="stylesheet" href="../assets/site-shell.css">
+    <link rel="stylesheet" href="./quest.css">
+    <script type="module" src="./library.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="../">freelunch.life</a>
+      <a class="library-link" href="./?mode=topology&amp;case=matched">Conference replay <span aria-hidden="true">↗</span></a>
+    </header>
+    <main class="quest-main">
+      <header class="quest-heading">
+        <div>
+          <h1>PhysiCell model library</h1>
+          <p>Browse models from published studies. Previews identify the available time points and data fields. The conference walkthrough stays separate.</p>
+        </div>
+      </header>
+      <p id="library-status" role="status">Loading model records…</p>
+      <div id="models" class="library-grid"></div>
+    </main>
+  </body>
+</html>

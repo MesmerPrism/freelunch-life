@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BETSE 2D example</title>
+<html lang="en" class="viewer-theme betse-viewer"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BETSE 2D example</title>
 <style>
 :root{font:14px/1.35 system-ui,sans-serif;color:#14202b;background:#f8fafc}body{margin:0}main{max-width:1180px;margin:auto;padding:14px}h2{font-size:1.15rem;margin:0 0 4px}.note{margin:0 0 10px;color:#425466}.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.controls button,.controls select,.controls input{font:inherit}.layout{display:grid;grid-template-columns:minmax(400px,1.35fr) minmax(270px,.8fr);gap:12px}.card{background:white;border:1px solid #d5dee8;border-radius:8px;padding:10px}.canvas-wrap canvas{display:block;width:100%;height:auto;background:#101b2d;border-radius:5px;cursor:crosshair}.legend{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:.82rem}.swatch{height:10px;flex:1;max-width:220px;border-radius:4px;background:linear-gradient(90deg,#2c7bb6,#ffffbf,#d7191c)}.trace{width:100%;height:180px;background:#fbfdff;border:1px solid #d5dee8;border-radius:5px}.muted{color:#607080;font-size:.82rem}.status{min-height:2.6em}@media(max-width:800px){.layout{grid-template-columns:1fr}}
 .paper-disclosure img{display:block;max-width:100%;height:auto}
-</style></head><body><main>
+</style><link rel="stylesheet" href="../../../assets/viewer-theme.css">
+</head><body><main>
 <h2>Native BETSE 2D example</h2><p class="note">A compact run generated from BETSE's shipped default configuration. Click a polygon or choose a cell to inspect the linked cell-average membrane-voltage trace; this is a model run, not Norfleet microscopy.</p>
 <div class="controls"><button id="play" type="button">Play</button><button id="reset" type="button">Reset</button><label>Electrical time <input id="time" type="range" min="0" max="0" value="0"></label><span id="time-label"></span><label>Cell <select id="cell-select"></select></label></div>
 <div class="layout"><section class="card"><div class="canvas-wrap"><canvas id="map" width="720" height="500" aria-label="Clickable BETSE cells"></canvas></div><div class="legend"><span id="legend-min"></span><span class="swatch"></span><span id="legend-max"></span></div><p class="muted">Color: BETSE <code>vm_ave_time</code>, converted from V to mV. Cell IDs are the zero-based indices in the exported BETSE arrays.</p></section>
@@ -86,21 +87,33 @@
     traceCtx.fillText("time (s)", 530, 174);
   }
 
+  function tracePolygon(cell) {
+    mapCtx.beginPath();
+    cell.polygon.map(worldToCanvas).forEach((point, index) => {
+      index ? mapCtx.lineTo(...point) : mapCtx.moveTo(...point);
+    });
+    mapCtx.closePath();
+  }
+
   function draw() {
     const frame = Number(timeInput.value);
     const cell = data.cells[selected];
     mapCtx.clearRect(0, 0, map.width, map.height);
     data.cells.forEach((candidate) => {
-      const polygon = candidate.polygon.map(worldToCanvas);
-      mapCtx.beginPath();
-      polygon.forEach((point, index) => (index ? mapCtx.lineTo(...point) : mapCtx.moveTo(...point)));
-      mapCtx.closePath();
+      tracePolygon(candidate);
       mapCtx.fillStyle = color(candidate.vmMv[frame]);
       mapCtx.fill();
-      mapCtx.strokeStyle = candidate.id === selected ? "#111827" : "rgba(220,235,250,.55)";
-      mapCtx.lineWidth = candidate.id === selected ? 3 : 1;
+      mapCtx.strokeStyle = "rgba(220,235,250,.55)";
+      mapCtx.lineWidth = 1;
       mapCtx.stroke();
     });
+    tracePolygon(cell);
+    mapCtx.strokeStyle = "#2b1730";
+    mapCtx.lineWidth = 7;
+    mapCtx.stroke();
+    mapCtx.strokeStyle = "#ff63ca";
+    mapCtx.lineWidth = 3;
+    mapCtx.stroke();
     document.getElementById("time-label").textContent = `${data.timesS[frame].toFixed(4)} s`;
     document.getElementById("legend-min").textContent = `${low.toFixed(2)} mV`;
     document.getElementById("legend-max").textContent = `${high.toFixed(2)} mV`;

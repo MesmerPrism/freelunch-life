@@ -1,0 +1,38 @@
+{
+  "models": [
+    {
+      "id": "physicelldfba",
+      "title": "PhysiCelldFBA tumour",
+      "description": "Three 3D snapshots of a tumour-metabolism simulation by Ponce de León, Ruscone, Hayoun Mya and Valencia.",
+      "file": "publication-physicelldfba.json",
+      "sourceHref": "https://doi.org/10.5281/zenodo.24093301",
+      "license": "CC BY 4.0",
+      "previewNotes": "540, 600 and 900 min. Native cell positions and IDs, with radii derived from the recorded volumes."
+    },
+    {
+      "id": "cramer",
+      "title": "Cramer tumour–immune interaction",
+      "description": "Eric Cramer's example PhysiCell runs from the baseline tumour–immune interaction model.",
+      "sourceHref": "https://doi.org/10.5281/zenodo.20148946",
+      "license": "CC BY 4.0",
+      "previewNotes": "The three checked snapshots have cell centers in a single plane."
+    },
+    {
+      "id": "metzcar",
+      "title": "Metzcar invasive carcinoma",
+      "description": "Metzcar and colleagues' extracellular-matrix simulation results, including the invasive carcinoma run.",
+      "sourceHref": "https://doi.org/10.5281/zenodo.13770006",
+      "license": "CC BY 4.0",
+      "previewNotes": "The inspected invasive carcinoma geometry is planar. ECM is supplied separately in the deposit."
+    },
+    {
+      "id": "evo-nano",
+      "title": "EVO-NANO tumour vasculature",
+      "description": "One archived 3D snapshot from Balaz Igor's PhysiCell simulation with cancer stem cells and vasculature agents.",
+      "file": "publication-evo-nano.json",
+      "sourceHref": "https://doi.org/10.5281/zenodo.3385401",
+      "license": "CC BY 4.0",
+      "previewNotes": "5,004 cells at 720 min. Archive coordinate units are unspecified. Sphere sizes are illustrative and cell numbers apply to this snapshot."
+    }
+  ]
+}

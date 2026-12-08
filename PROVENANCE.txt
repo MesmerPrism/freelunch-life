@@ -51,3 +51,26 @@ lab/tools/growth/provenance.md
 lab/tools/betse/provenance.md
 lab/tools/observed/provenance.md
 RERUN.md
+
+Quest conference viewer
+-----------------------
+quest/ opens on the 2,218-link mixed-depth condition and compares it with
+the 2,218-link within-layer condition from data/fixed-replay.json. Both use
+the same shape and surface stimulus. Growth and Parent to daughter are
+separate modes in the same viewer. These electrical replays model voltage
+on simulated geometry.
+
+Growth displays the same nine saved 24-hour geometries under both arms.
+Each stage shows its own passive voltage readout at 0.16 modeled seconds.
+The experimental desktop sandbox can offset a cell's recorded trajectory
+and recalculate contacts for the electrical model. PhysiCell supplies the
+underlying trajectories, including those of the surrounding cells.
+
+Parent to daughter follows voltage continuously across a 24-second
+PhysiCell capture with held geometry and exact before/after birth
+samples. The contact threshold was chosen to illustrate one inferred
+link that disappears and returns. The model library separates published
+morphology previews from the guided replay.
+
+quest/data/README.md lists the data sources, input hashes, processing and
+publication attribution.

@@ -11,10 +11,12 @@ import {
   LineSegments,
   Matrix4,
   Mesh,
+  MeshBasicMaterial,
   MeshStandardMaterial,
   Object3D,
   OrthographicCamera,
   Raycaster,
+  RingGeometry,
   SphereGeometry,
   Vector2,
   Vector3,
@@ -41,7 +43,7 @@ export function createSpheroidRenderer(canvas, cells) {
   } catch (error) {
     throw new Error(`WebGL renderer could not be initialized: ${error?.message || error}`);
   }
-  renderer.setClearColor(0x061226, 1);
+  renderer.setClearColor(0x101b2b, 1);
   renderer.localClippingEnabled = true;
   renderer.outputColorSpace = 'srgb';
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -73,10 +75,19 @@ export function createSpheroidRenderer(canvas, cells) {
   mesh.instanceMatrix.setUsage(35048); // DynamicDrawUsage without a second import.
   model.add(mesh);
 
-  const marker = new Mesh(
-    new SphereGeometry(1.055, 20, 14),
-    new MeshStandardMaterial({ color: 0xffe6a3, emissive: 0xff6a22, emissiveIntensity: 1.2, wireframe: true, depthTest: true, depthWrite: false })
-  );
+  const marker = new Group();
+  const markerBands = [
+    [1.01, 1.47, 0x2b1730],
+    [1.15, 1.33, 0xff63ca],
+  ];
+  markerBands.forEach(([inner, outer, color], index) => {
+    const ring = new Mesh(
+      new RingGeometry(inner, outer, 48),
+      new MeshBasicMaterial({ color, toneMapped: false, depthTest: false, depthWrite: false }),
+    );
+    ring.renderOrder = index + 1;
+    marker.add(ring);
+  });
   marker.visible = false;
   model.add(marker);
 
@@ -113,7 +124,6 @@ export function createSpheroidRenderer(canvas, cells) {
     // applied in this final lightweight renderer.
     material.clippingPlanes = [];
     lineMaterial.clippingPlanes = [];
-    marker.material.clippingPlanes = [];
   }
 
   function updateLines(edges, visible, connections, selected) {
@@ -161,9 +171,13 @@ export function createSpheroidRenderer(canvas, cells) {
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    marker.visible = Number.isInteger(last.selected) && allowed.has(last.selected);
-    if (marker.visible) { marker.position.copy(world[last.selected]); marker.scale.setScalar(Number(cells[last.selected].radius) || 1); }
     model.rotation.set(Number(last.pitch) || 0, Number(last.yaw) || 0, 0, 'YXZ');
+    marker.visible = Number.isInteger(last.selected) && allowed.has(last.selected);
+    if (marker.visible) {
+      marker.position.copy(world[last.selected]);
+      marker.scale.setScalar(Number(cells[last.selected].radius) || 1);
+      marker.quaternion.copy(model.quaternion).invert().multiply(camera.quaternion);
+    }
     setClip(last.sliceZ);
     updateLines(last.edges || [], visible, last.connections, last.selected);
     resize();

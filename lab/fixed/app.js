@@ -274,8 +274,8 @@
       ctx.arc(item.x, item.y, item.rad, 0, Math.PI * 2);
       ctx.fillStyle = fallbackColor(delta);
       ctx.fill();
-      ctx.strokeStyle = item.i === state.selected ? '#f5d27b' : 'rgba(117, 220, 224, .32)';
-      ctx.lineWidth = item.i === state.selected ? 2 : 0.45;
+      ctx.strokeStyle = 'rgba(117, 220, 224, .32)';
+      ctx.lineWidth = 0.45;
       ctx.stroke();
     }
     if (state.slice) {
@@ -286,6 +286,17 @@
       ctx.lineTo(w, h / 2 + state.panY);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+    const selected = projectedCells.find((item) => item.i === state.selected);
+    if (selected) {
+      ctx.beginPath();
+      ctx.arc(selected.x, selected.y, selected.rad + 1, 0, Math.PI * 2);
+      ctx.strokeStyle = '#2b1730';
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = '#ff63ca';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
     }
   }
 

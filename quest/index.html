@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Spheroid viewer | freelunch.life</title>
+    <link rel="stylesheet" href="../assets/site-shell.css">
+    <link rel="stylesheet" href="./quest.css">
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="../">freelunch.life</a>
+      <a class="library-link" href="./library.html">PhysiCell model library <span aria-hidden="true">↗</span></a>
+    </header>
+    <main class="quest-main">
+      <nav class="mode-nav" aria-label="Conference replay">
+        <a href="?mode=topology&amp;case=matched" data-mode="topology">Wiring</a>
+        <a href="?mode=growth" data-mode="growth">Growth</a>
+        <a href="?mode=division" data-mode="division">Parent to daughter</a>
+      </nav>
+      <div class="quest-heading">
+        <div>
+          <h1 id="title">Spheroid viewer</h1>
+          <p id="description"></p>
+        </div>
+        <div class="headset-entry">
+          <button type="button" class="quest-primary" id="enter" disabled>Enter VR</button>
+          <small id="headset-status" aria-live="polite">Checking headset support…</small>
+        </div>
+      </div>
+      <p id="load-status" role="status">Loading the replay…</p>
+      <div id="workbench" class="quest-grid" hidden>
+        <section class="quest-card scene-card" aria-label="Spheroid and replay controls">
+          <div class="scene-heading">
+            <h2 id="active-condition"></h2>
+            <output id="clock" for="timeline"></output>
+          </div>
+          <canvas id="scene" aria-label="Spheroid cells with a selectable slice"></canvas>
+          <canvas id="projection" width="640" height="460" aria-label="Selectable XY projection" hidden></canvas>
+          <div class="control-bar">
+            <button type="button" id="play">Play</button>
+            <label class="timeline-label">Time <input id="timeline" type="range" min="0" value="0"></label>
+            <label class="slice-label">Slice <input id="slice" type="range" min="0" max="1" step=".025"></label>
+            <button type="button" id="reset">Reset</button>
+          </div>
+          <div class="scene-legend">
+            <span class="selection-swatch" aria-hidden="true"></span><span>Selected cell</span>
+            <span class="voltage-legend" id="voltage-legend">
+              <span id="voltage-min"></span><span class="voltage-gradient" aria-hidden="true"></span><span id="voltage-max"></span>
+            </span>
+          </div>
+        </section>
+        <section class="quest-card inspector-card" aria-labelledby="inspector-heading">
+          <div id="conditions" class="condition-options" aria-label="Comparison conditions"></div>
+          <h2 id="inspector-heading">Selected cell</h2>
+          <p id="cell-reading" class="cell-reading"></p>
+          <p id="contact-reading" class="small-note"></p>
+          <button type="button" id="follow" hidden>Follow daughter</button>
+          <div id="chart-body">
+            <svg id="traces" role="img" aria-label="Modeled voltage by time for the selected cell" viewBox="0 0 350 190"></svg>
+            <div id="trace-key" class="trace-key"></div>
+          </div>
+          <div id="no-voltage" class="no-voltage" hidden>This archive provides simulated cell geometry. Voltage data are unavailable.</div>
+          <p id="core-result" class="core-result" hidden></p>
+        </section>
+      </div>
+      <p id="source" class="quest-source" hidden></p>
+    </main>
+  </body>
+</html>

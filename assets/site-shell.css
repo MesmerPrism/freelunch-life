@@ -47,6 +47,7 @@ button {
 }
 .topnav {
   display: flex;
+  align-items: center;
   gap: 28px;
   font-size: 13px;
 }
@@ -57,6 +58,23 @@ button {
 .topnav a:hover,
 .topnav a:focus-visible {
   color: #fff;
+}
+.topnav .quest-launch {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  min-height: 36px;
+  padding: .3rem .8rem;
+  border: 1px solid #d5ece6;
+  border-radius: 6px;
+  background: #d5ece6;
+  color: #133b38;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.topnav .quest-launch:hover, .topnav .quest-launch:focus-visible { background: white; color: #133b38; }
+@media (max-width: 700px) {
+  .topnav > a[href="#fixed"], .topnav > a[href="#methods"] { display: none; }
 }
 .app-shell {
   display: grid;
