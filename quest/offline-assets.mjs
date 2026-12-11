@@ -1,5 +1,5 @@
 // This list is the complete, public offline package. Update its revision when changing bundled files.
-export const offlineRevision = "2026-12-11-17";
+export const offlineRevision = "2026-12-11-18";
 
 export const offlineFiles = Object.freeze([
   "./index.html",

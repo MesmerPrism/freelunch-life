@@ -22,8 +22,29 @@ try {
         <canvas aria-label="Synthetic WebXR scene"></canvas>
         <script type="module">
           import { createScene } from "/quest/scene.mjs";
-          ${new URL(route.request().url()).search === "?emulate" ? xrEmulatorSource : ""}
+          import { InstancedMesh } from "/lab/fixed/renderer/vendor/three.module.min.js";
+          ${new URL(route.request().url()).search ? xrEmulatorSource : ""}
           const canvas = document.querySelector("canvas");
+          window.stereoStats = { bounds: 0, draws: [] };
+          if (new URLSearchParams(location.search).has("stereo")) {
+            const compute = InstancedMesh.prototype.computeBoundingSphere;
+            InstancedMesh.prototype.computeBoundingSphere = function () {
+              stereoStats.bounds++;
+              return compute.call(this);
+            };
+            const gl = WebGL2RenderingContext.prototype;
+            const viewport = gl.viewport;
+            const drawInstanced = gl.drawElementsInstanced;
+            let eyeX = -1;
+            gl.viewport = function (x, ...args) {
+              eyeX = x;
+              return viewport.call(this, x, ...args);
+            };
+            gl.drawElementsInstanced = function (mode, count, type, offset, instances) {
+              if (instances === 1968) stereoStats.draws.push({ eyeX, count, instances });
+              return drawInstanced.call(this, mode, count, type, offset, instances);
+            };
+          }
           canvas.addEventListener("pointerdown", (event) => { window.lastPointer = event.pointerId; });
           window.editable = false;
           window.calls = { picks: [], actions: [], sessions: [], moves: [], canceled: [], policy: [] };
@@ -231,6 +252,34 @@ try {
   assert.deepEqual(await page.evaluate(() => calls.picks), [5]);
   assert.deepEqual(errors, []);
   console.log("Emulated XR: session lifecycle, population-only Wiring, link toggle, thumbstick and desktop return");
+
+  await page.goto("https://scene.test/?stereo");
+  await page.waitForFunction(() => Boolean(window.scene));
+  await page.evaluate(() => {
+    const cells = Array.from({ length: 1968 }, (_, id) => [id, id % 16 * 5, Math.floor(id / 16) % 12 * 5,
+      Math.floor(id / 192) * 5, 2.5]);
+    const shifted = cells.map(([id, x, y, z, radius]) => [id, x + 1, y, z, radius]);
+    window.growth = { ...frame, modeId: "growth", cells, domainCells: cells.concat(shifted), preload: cells.length,
+      voltages: cells.map(() => -65), edges: [], selectedId: null };
+    window.shifted = shifted;
+    scene.draw(growth);
+  });
+  assert.equal(await page.evaluate(() => scene.enter()), true);
+  await page.waitForFunction(() => new Set(stereoStats.draws.map(({ eyeX }) => eyeX)).size === 2);
+  const stereo = await page.evaluate(() => {
+    const draws = stereoStats.draws.slice(-2);
+    const before = stereoStats.bounds;
+    for (let i = 0; i < 6; i++) scene.drawMotion({ ...growth, cells: i % 2 ? growth.cells : shifted });
+    return { draws, recalculated: stereoStats.bounds - before };
+  });
+  console.log("Stereo Growth cell draws and bound recalculations:", JSON.stringify(stereo));
+  assert.equal(stereo.draws.length, 2);
+  assert.notEqual(stereo.draws[0].eyeX, stereo.draws[1].eyeX);
+  assert.equal(stereo.draws[0].count, stereo.draws[1].count, "both eyes use the same Growth mesh");
+  assert(stereo.draws.every(({ count }) => count <= 240), "XR Growth cells need a bounded triangle count");
+  assert.equal(stereo.recalculated, 0, "interpolated positions are inside the precomputed Growth envelope");
+  await page.evaluate(() => emulator.end());
+  assert.deepEqual(errors, []);
 } finally {
   await browser.close();
 }

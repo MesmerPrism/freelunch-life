@@ -2,6 +2,7 @@
 export const xrEmulatorSource = `
           import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from "/lab/fixed/renderer/vendor/three.module.min.js";
           {
+            const stereo = new URLSearchParams(location.search).has("stereo");
             Object.defineProperty(window, "XRWebGLBinding", { configurable: true, value: undefined });
             WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
             window.XRWebGLLayer = class {
@@ -9,25 +10,33 @@ export const xrEmulatorSource = `
                 this.framebuffer = null; this.framebufferWidth = gl.drawingBufferWidth;
                 this.framebufferHeight = gl.drawingBufferHeight;
               }
-              getViewport() {
-                return { x: 0, y: 0, width: this.framebufferWidth, height: this.framebufferHeight };
+              getViewport(view) {
+                const width = stereo ? Math.floor(this.framebufferWidth / 2) : this.framebufferWidth;
+                return { x: view.eye === "right" ? width : 0, y: 0, width, height: this.framebufferHeight };
               }
             };
 
             const head = new Vector3(0, 1.65, 0), hand = new Vector3(0, 1.4, 0);
             const aim = new Vector3(0, 0, -1), inputRotation = new Quaternion();
-            const projection = new PerspectiveCamera(55, 850 / 600, 0.025, 20).projectionMatrix.toArray();
+            const projection = new PerspectiveCamera(55, (stereo ? 425 : 850) / 600, 0.025, 20).projectionMatrix.toArray();
             const headTransform = {
               position: { x: 0, y: 1.65, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 },
               matrix: new Matrix4().makeTranslation(head.x, head.y, head.z).toArray(),
             };
+            const views = (stereo ? ["left", "right"] : ["left"]).map((eye) => {
+              const x = stereo ? (eye === "left" ? -.032 : .032) : 0;
+              return { eye, projectionMatrix: projection, transform: {
+                ...headTransform, position: { ...headTransform.position, x },
+                matrix: new Matrix4().makeTranslation(x, head.y, head.z).toArray(),
+              } };
+            });
             const source = {
               handedness: "right", targetRayMode: "tracked-pointer", targetRaySpace: {},
               gamepad: { axes: [0, 0, 0, 0] },
             };
             const tracker = {
               getViewerPose: () => ({ transform: headTransform,
-                views: [{ eye: "left", transform: headTransform, projectionMatrix: projection }] }),
+                views }),
               getPose: () => {
                 inputRotation.setFromUnitVectors(new Vector3(0, 0, -1), aim.clone().sub(hand).normalize());
                 return { transform: { matrix: new Matrix4().compose(hand, inputRotation, new Vector3(1, 1, 1)).toArray() } };

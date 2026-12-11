@@ -2,7 +2,7 @@ import {
   AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight,
   DynamicDrawUsage, Float32BufferAttribute, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Line, LineBasicMaterial,
   LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshPhongMaterial, PerspectiveCamera,
-  Plane, PlaneGeometry, Quaternion, Raycaster, Scene, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
+  Plane, PlaneGeometry, Quaternion, Raycaster, Scene, Sphere, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
   Vector2, Vector3, WebGLRenderer,
 } from "../lab/fixed/renderer/vendor/three.module.min.js";
 import { createViewSliders } from "./view-sliders.mjs";
@@ -665,20 +665,24 @@ export function createScene(canvas, {
 
   const ordinarySphere = () => capacity > 4096 ? denseSphere : sphere;
 
-  function updateDesktopDetail() {
+  function isGrowthMode(mode) {
+    return mode === "growth" || mode === "growth-ionic";
+  }
+
+  function updateCellDetail() {
     if (!mesh || !bounds) return;
-    const growth = lastMode === "growth" || lastMode === "growth-ionic";
-    const scale = volume.scale.x;
-    const closest = Math.max(camera.near, (preview ? XR_DISTANCE : distance) - bounds.radius * scale);
-    const pixels = (canvas.clientHeight || canvas.height) * bounds.largestCell * scale
-      / (2 * closest * Math.tan(camera.fov * Math.PI / 360));
-    if (growth && mesh.count >= 1024 && pixels <= 18) {
-      compactGrowthSphere ??= makeCompactSphere();
-      if (compactGrowthSphere.attributes.cellMark !== highlights) compactGrowthSphere.setAttribute("cellMark", highlights);
-      mesh.geometry = compactGrowthSphere;
-    } else {
-      mesh.geometry = ordinarySphere();
+    const growth = isGrowthMode(lastMode);
+    let compact = growth && Boolean(session);
+    if (growth && !session && mesh.count >= 1024) {
+      const scale = volume.scale.x;
+      const closest = Math.max(camera.near, (preview ? XR_DISTANCE : distance) - bounds.radius * scale);
+      const pixels = (canvas.clientHeight || canvas.height) * bounds.largestCell * scale
+        / (2 * closest * Math.tan(camera.fov * Math.PI / 360));
+      compact = pixels <= 18;
     }
+    const geometry = compact ? (compactGrowthSphere ??= makeCompactSphere()) : ordinarySphere();
+    if (geometry.attributes.cellMark !== highlights) geometry.setAttribute("cellMark", highlights);
+    mesh.geometry = geometry;
   }
 
   function desktopRender() {
@@ -691,7 +695,7 @@ export function createScene(canvas, {
       camera.position.set(horizontal * Math.sin(yaw), distance * Math.sin(pitch), horizontal * Math.cos(yaw));
       camera.lookAt(0, 0, 0);
     }
-    updateDesktopDetail();
+    updateCellDetail();
     renderer.render(scene, camera);
   }
 
@@ -850,9 +854,18 @@ export function createScene(canvas, {
       mesh.setMatrixAt(index, vertexTransform);
     }
     mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere();
+    if (isGrowthMode(mode) && domainCells && bounds) {
+      // The envelope includes every saved center and radius. Linear motion and
+      // the smaller entry radii stay inside it throughout playback.
+      mesh.boundingSphere ??= new Sphere();
+      mesh.boundingSphere.center.set(0, 0, 0);
+      mesh.boundingSphere.radius = bounds.radius + .001;
+    } else {
+      mesh.computeBoundingSphere();
+    }
     lastGeometry = cells;
     lastMode = mode;
+    if (session) updateCellDetail();
   }
 
   function drawSections(next) {
@@ -1329,7 +1342,7 @@ export function createScene(canvas, {
     nextProbe = 0;
     stickDirection = null;
     stage.visible = false;
-    if (mesh) mesh.geometry = ordinarySphere();
+    updateCellDetail();
     configureStage();
     renderer.xr.setFoveation(0.7);
     renderer.setAnimationLoop(xrRender);
