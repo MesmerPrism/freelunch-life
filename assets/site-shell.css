@@ -74,7 +74,7 @@ button {
 }
 .topnav .quest-launch:hover, .topnav .quest-launch:focus-visible { background: white; color: #133b38; }
 @media (max-width: 700px) {
-  .topnav > a[href="#fixed"], .topnav > a[href="#methods"] { display: none; }
+  .topnav > a[href="#fixed"], .topnav > a[href="#methods"], .topnav .ecosystem-nav { display: none; }
 }
 .app-shell {
   display: grid;
