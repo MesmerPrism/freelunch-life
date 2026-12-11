@@ -6,19 +6,44 @@
     <title>Spheroid viewer | freelunch.life</title>
     <link rel="stylesheet" href="../assets/site-shell.css">
     <link rel="stylesheet" href="./quest.css">
+    <link rel="icon" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#193632">
+    <script type="module" src="./pwa.mjs"></script>
     <script type="module" src="./app.mjs"></script>
   </head>
   <body>
     <header class="topbar">
       <a class="wordmark" href="../">freelunch.life</a>
-      <a class="library-link" href="./library.html">PhysiCell model library <span aria-hidden="true">↗</span></a>
+      <nav class="quest-links" aria-label="Viewer options">
+        <a class="library-link" href="./?conference=1">Conference demo</a>
+        <a class="library-link" href="./?tour=1">Full walkthrough</a>
+        <a class="library-link" href="./library.html">Model library</a>
+        <a class="library-link" href="./presenter.html">Phone presenter</a>
+        <a class="library-link" id="preview-entry" href="./?tour=1&amp;preview=1" hidden>VR layout preview</a>
+      </nav>
     </header>
     <main class="quest-main">
+      <div class="preview" id="preview-toolbar" hidden>
+        <div>
+          <h1>VR layout preview</h1>
+          <p>Click the headset panel or drag the three sliders with your mouse.</p>
+        </div>
+        <button id="preview-play" type="button" disabled>Play</button>
+        <a id="standard-view" href="./?tour=1">Standard browser view</a>
+      </div>
+
       <nav class="mode-nav" aria-label="Conference replay">
         <a href="?mode=topology&amp;case=matched" data-mode="topology">Wiring</a>
         <a href="?mode=growth" data-mode="growth">Growth</a>
         <a href="?mode=division" data-mode="division">Parent to daughter</a>
       </nav>
+      <div class="tour-controls" id="tour-controls" hidden>
+        <label for="chapter-select">Walkthrough chapter</label>
+        <button id="tour-back" type="button">Back</button>
+        <select id="chapter-select"></select>
+        <button id="tour-next" type="button">Next</button>
+      </div>
       <div class="quest-heading">
         <div>
           <h1 id="title">Spheroid viewer</h1>
@@ -29,43 +54,108 @@
           <small id="headset-status" aria-live="polite">Checking headset support…</small>
         </div>
       </div>
+      <div id="chapter-guide" class="chapter-guide" hidden>
+        <p id="chapter-group"></p>
+        <p id="chapter-prompt"></p>
+        <p id="chapter-evidence"></p>
+      </div>
+      <div class="presenter-connection">
+        <output id="presenter-status" aria-live="polite" hidden></output>
+        <button id="presenter-forget" type="button" hidden>Forget presenter setup</button>
+      </div>
       <p id="load-status" role="status">Loading the replay…</p>
+      <div id="growth-controls" class="growth-controls" hidden>
+        <button id="growth-basis" type="button">Saved comparison</button>
+        <output id="growth-metadata"></output>
+        <a id="open-ion-growth" href="?tour=1&amp;chapter=growth-ionic" hidden>Open ion-resolved Growth</a>
+        <a id="return-to-growth" href="?tour=1&amp;chapter=growth" hidden>Back to 24-hour Growth</a>
+      </div>
+      <section id="wiring-guide" class="wiring-guide" aria-labelledby="wiring-title" hidden>
+        <div>
+          <div class="wiring-heading">
+            <h2 id="wiring-title">Compare the two wiring cases</h2>
+            <button type="button" id="wiring-links" aria-controls="scene projection">Hide links</button>
+          </div>
+          <label class="wiring-preset">Wiring view
+            <select id="wiring-preset">
+              <option value="side">Degree-matched · side pulse</option>
+              <option value="pole">Degree-matched · pole pulse</option>
+              <option value="contacts">All 3D candidate contacts</option>
+              <option value="full">All 3D contacts vs within layers</option>
+              <option value="submitted">Submitted results</option>
+            </select>
+          </label>
+          <p id="wiring-explanation"></p>
+          <p class="small-note">Mint rims show the starting pulse. The chart tracks the mean rise in 14 core cells.</p>
+        </div>
+        <div id="wiring-cases" class="wiring-cases" role="group" aria-label="Wiring cases"></div>
+      </section>
       <div id="workbench" class="quest-grid" hidden>
         <section class="quest-card scene-card" aria-label="Spheroid and replay controls">
           <div class="scene-heading">
             <h2 id="active-condition"></h2>
             <output id="clock" for="timeline"></output>
           </div>
-          <canvas id="scene" aria-label="Spheroid cells with a selectable slice"></canvas>
+          <canvas id="scene" aria-label="Spheroid cells with a selectable slice" aria-describedby="scene-legend"></canvas>
           <canvas id="projection" width="640" height="460" aria-label="Selectable XY projection" hidden></canvas>
-          <div class="control-bar">
+          <div class="control-bar" id="control-bar">
             <button type="button" id="play">Play</button>
             <label class="timeline-label">Time <input id="timeline" type="range" min="0" value="0"></label>
             <label class="slice-label">Slice <input id="slice" type="range" min="0" max="1" step=".025"></label>
             <button type="button" id="reset">Reset</button>
+            <div class="turn-controls" role="group" aria-label="Rotate the model">
+              <button type="button" data-view-action="rotate-left">Rotate left</button>
+              <button type="button" data-view-action="rotate-right">Rotate right</button>
+              <button type="button" data-view-action="orient-reset">Reset angle</button>
+              <output id="view-angle" class="view-angle"></output>
+            </div>
           </div>
-          <div class="scene-legend">
-            <span class="selection-swatch" aria-hidden="true"></span><span>Selected cell</span>
+          <div class="scene-legend" id="scene-legend" aria-label="3D model legend">
             <span class="voltage-legend" id="voltage-legend">
+              <strong>Cell fill · voltage</strong>
               <span id="voltage-min"></span><span class="voltage-gradient" aria-hidden="true"></span><span id="voltage-max"></span>
             </span>
+            <span class="legend-item" id="link-legend"><i class="link-swatch" aria-hidden="true"></i><span id="link-label">Links touching the traced cell</span></span>
+            <span class="legend-item" id="within-layers-legend" hidden><i class="within-layers-swatch" aria-hidden="true"></i>Within layers links</span>
+            <span class="legend-item" id="shared-links-legend" hidden>Muted · link in both graphs</span>
+            <span class="legend-item" id="cross-depth-legend" hidden><i class="cross-depth-swatch" aria-hidden="true"></i>Bright cyan · cross-depth link</span>
+            <span class="legend-item" id="unlinked-legend" hidden><i class="unlinked-swatch" aria-hidden="true"></i>Pale rim · zero modeled links</span>
+            <span class="legend-item" id="stimulus-legend" hidden><i class="stimulus-swatch" aria-hidden="true"></i>Starting pulse</span>
+            <span class="legend-item" id="core-legend" hidden><i class="daughter-swatch" aria-hidden="true"></i>Core cells in the chart</span>
+            <span class="legend-item" id="gained-legend" hidden><i class="gained-swatch" aria-hidden="true"></i>New link</span>
+            <span class="legend-item" id="daughter-legend" hidden><i class="daughter-swatch" aria-hidden="true"></i>New daughter</span>
           </div>
+          <p id="scene-caption" class="small-note"></p>
         </section>
-        <section class="quest-card inspector-card" aria-labelledby="inspector-heading">
+        <section id="replay-inspector" class="quest-card inspector-card" aria-labelledby="inspector-heading">
           <div id="conditions" class="condition-options" aria-label="Comparison conditions"></div>
-          <h2 id="inspector-heading">Selected cell</h2>
+          <h2 id="inspector-heading">Example voltage trace</h2>
           <p id="cell-reading" class="cell-reading"></p>
           <p id="contact-reading" class="small-note"></p>
-          <button type="button" id="follow" hidden>Follow daughter</button>
+          <button type="button" id="follow" hidden>Jump to division</button>
           <div id="chart-body">
-            <svg id="traces" role="img" aria-label="Modeled voltage by time for the selected cell" viewBox="0 0 350 190"></svg>
+            <svg id="traces" role="img" aria-label="Modeled voltage over time for the example cell" viewBox="0 0 350 190"></svg>
             <div id="trace-key" class="trace-key"></div>
           </div>
           <div id="no-voltage" class="no-voltage" hidden>This archive provides simulated cell geometry. Voltage data are unavailable.</div>
           <p id="core-result" class="core-result" hidden></p>
         </section>
+        <section id="chapter-panel" class="quest-card inspector-card" aria-labelledby="panel-title" hidden>
+          <h2 id="panel-title"></h2>
+          <div id="panel-copy" class="chapter-copy"></div>
+          <div id="panel-links" class="library-actions"></div>
+        </section>
       </div>
       <p id="source" class="quest-source" hidden></p>
+      <section id="conference-notes" class="quest-card conference-notes" aria-labelledby="conference-notes-heading" hidden>
+        <h2 id="conference-notes-heading">What the comparison shows</h2>
+        <p>The opening comparison uses all 3,680 inferred 3D contacts and the 2,218-contact within-layer subset. With the same surface pulse, the mean core rise peaked at 1.387 mV in the full graph and 2.107 mV within layers. The submitted equal-link-count results remain available in the Wiring menu.</p>
+        <p>The DELPHI proof bounds stability when all cells start in one basin of its bistable model. The fixed spheroid run compares voltage spread from a mixed initial state in a passive circuit. Growth extends that workflow to changing contacts on a saved PhysiCell trajectory.</p>
+      </section>
+      <div class="offline-control">
+        <button type="button" data-offline-download hidden>Download for offline use</button>
+        <small data-offline-status role="status" hidden></small>
+      </div>
     </main>
   </body>
 </html>

@@ -1,3 +1,4 @@
+import { xrEmulatorSource } from "./test-xr-emulator.mjs";
 import { strict as assert } from "node:assert";
 import { readFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -21,65 +22,7 @@ try {
         <canvas aria-label="Synthetic WebXR scene"></canvas>
         <script type="module">
           import { createScene } from "/quest/scene.mjs";
-          import { Matrix4, PerspectiveCamera, Quaternion, Vector3 } from "/lab/fixed/renderer/vendor/three.module.min.js";
-          if (location.search === "?emulate") {
-            Object.defineProperty(window, "XRWebGLBinding", { configurable: true, value: undefined });
-            WebGL2RenderingContext.prototype.makeXRCompatible = async () => {};
-            window.XRWebGLLayer = class {
-              constructor(_session, gl) {
-                this.framebuffer = null; this.framebufferWidth = gl.drawingBufferWidth;
-                this.framebufferHeight = gl.drawingBufferHeight;
-              }
-              getViewport() {
-                return { x: 0, y: 0, width: this.framebufferWidth, height: this.framebufferHeight };
-              }
-            };
-
-            const head = new Vector3(0, 1.65, 0), hand = new Vector3(0, 1.4, 0);
-            const aim = new Vector3(0, 0, -1), inputRotation = new Quaternion();
-            const projection = new PerspectiveCamera(55, 850 / 600, 0.025, 20).projectionMatrix.toArray();
-            const headTransform = {
-              position: { x: 0, y: 1.65, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 },
-              matrix: new Matrix4().makeTranslation(head.x, head.y, head.z).toArray(),
-            };
-            const source = {
-              handedness: "right", targetRayMode: "tracked-pointer", targetRaySpace: {},
-              gamepad: { axes: [0, 0, 0, 0] },
-            };
-            const tracker = {
-              getViewerPose: () => ({ transform: headTransform,
-                views: [{ eye: "left", transform: headTransform, projectionMatrix: projection }] }),
-              getPose: () => {
-                inputRotation.setFromUnitVectors(new Vector3(0, 0, -1), aim.clone().sub(hand).normalize());
-                return { transform: { matrix: new Matrix4().compose(hand, inputRotation, new Vector3(1, 1, 1)).toArray() } };
-              },
-            };
-            const dispatch = (name, data) => {
-              const event = Object.assign(new Event(name), data);
-              simulated.dispatchEvent(event);
-            };
-            const simulated = Object.assign(new EventTarget(), {
-              visibilityState: "visible", environmentBlendMode: "opaque", inputSources: [source],
-              renderState: { depthNear: .025, depthFar: 20 },
-              updateRenderState(state) { Object.assign(this.renderState, state); },
-              requestReferenceSpace: async () => ({}),
-              requestAnimationFrame: (callback) => requestAnimationFrame((time) => callback(time, tracker)),
-              cancelAnimationFrame: (handle) => cancelAnimationFrame(handle),
-              async end() { dispatch("end", {}); },
-            });
-            tracker.session = simulated;
-            Object.defineProperty(navigator, "xr", { configurable: true, value: {
-              isSessionSupported: async () => true,
-              requestSession: async () => simulated,
-            } });
-            window.emulator = {
-              connect: () => dispatch("inputsourceschange", { added: [source], removed: [] }),
-              point: (x, y, z) => aim.set(x, y, z),
-              trigger: () => dispatch("select", { inputSource: source, frame: tracker }),
-              stick: (axis) => { source.gamepad.axes[3] = axis; },
-              end: () => simulated.end(),
-            };
-          }
+          ${new URL(route.request().url()).search === "?emulate" ? xrEmulatorSource : ""}
           const canvas = document.querySelector("canvas");
           canvas.addEventListener("pointerdown", (event) => { window.lastPointer = event.pointerId; });
           window.editable = false;
@@ -103,7 +46,8 @@ try {
         </script>` });
       return;
     }
-    if (!pathname.startsWith("/lab/fixed/renderer/vendor/") && pathname !== "/quest/scene.mjs") {
+    if (!pathname.startsWith("/lab/fixed/renderer/vendor/") && !["/quest/scene.mjs", "/quest/model.mjs", "/quest/view-sliders.mjs",
+      "/lab/fixed/passive-replay.mjs"].includes(pathname)) {
       await route.fulfill({ status: 404 });
       return;
     }
@@ -196,12 +140,42 @@ try {
     }
     scene.draw(frame);
     const visible = magentaPixels();
+    function pixels() {
+      const gl = canvas.getContext("webgl2");
+      const data = new Uint8Array(gl.drawingBufferWidth * gl.drawingBufferHeight * 4);
+      gl.readPixels(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight, gl.RGBA, gl.UNSIGNED_BYTE, data);
+      return data;
+    }
+    const isolated = { ...frame, modeId: "isolated", cells: [[5, 0, 0, 0, 9]], voltages: [-65], edges: [] };
+    scene.draw({ ...isolated, selectedId: null });
+    const base = pixels();
+    scene.draw(isolated);
+    const marked = pixels();
+    let outside = 0;
+    for (let i = 0; i < base.length; i += 4) {
+      const background = [0, 1, 2].every((c) => base[i + c] === base[c]);
+      const magenta = marked[i] > 240 && marked[i + 1] > 80 && marked[i + 1] < 130 && marked[i + 2] > 175;
+      if (background && magenta) outside++;
+    }
+    scene.draw({ ...isolated, slice: 0 });
+    const clipped = magentaPixels();
+
     scene.draw({ ...frame, modeId: "occlusion", cells: [[5, 0, 0, 0, 6], [9, 3.1, 2.6, 14.5, 27]],
       voltages: [-65, -75], edges: [] });
-    return { visible, blocked: magentaPixels() };
+    return { visible, blocked: magentaPixels(), outside, clipped };
   });
   assert(colors.visible > 10, "expected visible magenta outline");
   assert.equal(colors.blocked, 0, "selection should not show through a foreground cell");
+  assert.equal(colors.outside, 0, "selection should stay on its original cell surface");
+  assert.equal(colors.clipped, 0, "selection should disappear when its entire cell is cut");
+  await page.evaluate(() => {
+    calls.picks.length = 0;
+    scene.draw({ ...frame, modeId: "cut-pick", cells: [[5, 0, 0, 0, 9]], voltages: [-65], edges: [], slice: .48 });
+    scene.reset();
+  });
+  await page.mouse.click(425, 300);
+  assert.deepEqual(await page.evaluate(() => calls.picks), [5], "the exposed cut face should pick the cell");
+
   assert.deepEqual(errors, []);
   console.log("Desktop WebGL: drawing, pick, Z clipping, depth-tested magenta outline, reset and unsupported XR fallback");
 
@@ -215,6 +189,8 @@ try {
   await page.waitForFunction(() => calls.actions.includes("slice-up"));
   await page.evaluate(() => emulator.stick(0.9));
   await page.waitForFunction(() => calls.actions.includes("slice-down"));
+  await page.evaluate(() => emulator.stick(0, .9));
+  await page.waitForFunction(() => calls.actions.includes("stick-right"));
   await page.evaluate(() => emulator.stick(0));
   for (const [action, x] of [["play", .227], ["compare", .58], ["reset", .936]]) {
     await page.evaluate((x) => { emulator.point(x, 1.318, -1.54); emulator.trigger(); }, x);
@@ -223,12 +199,38 @@ try {
   await page.evaluate(() => { emulator.point(-.598, 1.48, -1.602); emulator.trigger(); });
   assert.deepEqual(await page.evaluate(() => calls.picks), [5]);
   if (evidence) await page.screenshot({ path: resolve(evidence, "quest-emulated-scene.png") });
+
+  await page.evaluate(() => {
+    calls.picks.length = calls.actions.length = 0;
+    const graph = { label: "Mixed depths", count: 0, peak: "+0 mV core peak", edges: [], crossDepth: [], voltages: [-65] };
+    window.pairedFrame = { ...frame, modeId: "topology", cells: [[5, 0, 0, 0, 9]], edges: [], voltages: [-65],
+      viewOpen: false, traceCondition: 0, showWiringLinks: true,
+      wiring: [graph, { ...graph, label: "Within layers", voltages: [-67] }] };
+    scene.draw(pairedFrame);
+    for (const x of [-.93, -.12]) { emulator.point(x, 1.57, -1.62); emulator.trigger(); }
+  });
+  assert.deepEqual(await page.evaluate(() => calls.picks), [], "The population comparison has no cell picking");
+  await page.evaluate(() => { emulator.point(.80, 1.19, -1.52); emulator.trigger(); });
+  assert.deepEqual(await page.evaluate(() => calls.actions), ["wiring-links"], "The link toggle should respond to the headset ray");
+  await page.evaluate(() => {
+    scene.draw({ ...frame, modeId: "guided-single", guided: true, cells: [[5, 0, 0, 0, 9]],
+      voltages: [-65], edges: [], traceId: 5, selectedId: null });
+    emulator.point(-.60, 1.57, -1.62);
+    emulator.trigger();
+  });
+  assert.deepEqual(await page.evaluate(() => calls.picks), [], "A guided single model also has no cell picking");
+  await page.evaluate(() => {
+    scene.draw({ ...pairedFrame, slice: 0 });
+    for (const x of [-.93, -.12]) { emulator.point(x, 1.57, -1.62); emulator.trigger(); }
+    scene.draw(frame);
+  });
+  assert.deepEqual(await page.evaluate(() => calls.picks), []);
   await page.evaluate(() => emulator.end());
   assert.deepEqual(await page.evaluate(() => calls.sessions), [true, false]);
   await page.mouse.click(425, 300);
-  assert.deepEqual(await page.evaluate(() => calls.picks), [5, 5]);
+  assert.deepEqual(await page.evaluate(() => calls.picks), [5]);
   assert.deepEqual(errors, []);
-  console.log("Emulated XR: session lifecycle, Touch ray selection and world buttons, thumbstick slice, desktop return");
+  console.log("Emulated XR: session lifecycle, population-only Wiring, link toggle, thumbstick and desktop return");
 } finally {
   await browser.close();
 }

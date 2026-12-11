@@ -1,0 +1,68 @@
+.presenter-main {
+  width: min(100% - 32px, 600px);
+  margin: 0 auto;
+  padding: 1.65rem 0 max(2rem, env(safe-area-inset-bottom));
+}
+
+.tour-link {
+  color: #e2e8e5;
+  font-size: .88rem;
+  text-underline-offset: .24rem;
+}
+
+.presenter-main h1 {
+  margin: 0 0 .9rem;
+  line-height: 1.04;
+  font-size: clamp(2rem, 8vw, 2.85rem);
+  letter-spacing: -.05em;
+}
+
+.presenter-status p { margin: .25rem 0; }
+#connection { display: flex; align-items: center; gap: .55rem; }
+.connection-dot { width: .66rem; height: .66rem; border-radius: 50%; background: #949c9c; }
+[data-presenter-status="connected"] .connection-dot { background: var(--teal); box-shadow: 0 0 0 3px #d4e7e1; }
+[data-presenter-status="reconnecting"] .connection-dot,
+[data-presenter-status="error"] .connection-dot { background: #9c511b; }
+
+#link-status, #setup-note, .command-message { color: #525f66; font-size: .91rem; }
+#setup-note { max-width: 46ch; }
+
+#controls { display: grid; gap: .75rem; min-width: 0; padding: 0; margin: 1rem 0 0; border: 0; }
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: .9rem 1rem 1rem;
+}
+
+.stage { box-shadow: var(--shadow); }
+.panel h2 { margin: 0 0 .65rem; font-size: 1.01rem; line-height: 1.25; }
+.stage-heading { display: flex; gap: .85rem; align-items: baseline; justify-content: space-between; }
+.stage-heading output { white-space: nowrap; color: #116967; font-weight: 680; }
+.selected-reading { margin-top: .65rem; color: #525f66; font-size: .9rem; }
+.panel label { display: block; margin: .35rem 0 .15rem; color: #43535a; font-size: .86rem; font-weight: 650; }
+
+.presenter-main button, .presenter-main select, #cell {
+  min-height: 44px;
+  border: 1px solid #c5c6be;
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--ink);
+  padding: .5rem .65rem;
+  font: inherit;
+}
+
+.presenter-main button { cursor: pointer; }
+.presenter-main :disabled { opacity: .56; cursor: default; }
+.presenter-main :focus-visible { outline: 2px solid #116967; outline-offset: 3px; }
+.presenter-main select { width: 100%; }
+.presenter-main output { font-variant-numeric: tabular-nums; }
+.presenter-main .primary { color: #fff; background: #116967; border-color: #116967; font-weight: 720; }
+.button-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+#cell { width: 100%; }
+#seek, #slice { display: block; width: 100%; height: 36px; margin: 0; accent-color: var(--teal); }
+.range-control output { margin-left: .35rem; color: #116967; }
+.presenter-main .forget { margin-top: .9rem; border-color: transparent; background: transparent; text-decoration: underline; text-underline-offset: .24rem; }
+.command-message { min-height: 1.3em; margin: .6rem 0 0; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+[hidden] { display: none !important; }

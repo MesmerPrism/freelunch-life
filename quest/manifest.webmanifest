@@ -1,0 +1,38 @@
+{
+  "id": "/quest/",
+  "name": "freelunch.life | Bioelectricity viewer",
+  "short_name": "freelunch.life",
+  "start_url": "./?tour=1&launch=1",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#17232c",
+  "background_color": "#f4f1ea",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Conference demo",
+      "url": "./?conference=1"
+    },
+    {
+      "name": "Immersive walkthrough",
+      "url": "./?tour=1"
+    },
+    {
+      "name": "Phone presenter",
+      "url": "./presenter.html"
+    }
+  ]
+}

@@ -1,10 +1,71 @@
 # WebXR replay data
 
-`growth.json` uses nine saved geometries from a separate 24-hour
-PhysiCell cancer–immune sample, spaced 3 h apart. Each growth stage shows the
-saved passive RC **0.16 s** readout for Full 3D coupling and GJ off. Both
-conditions use the same prescribed growth geometry. The modeled voltages
-have no feedback into the growth in this replay. The growth clock is in hours.
+`growth.json` contains nine saved geometries from a 24-hour PhysiCell
+cancer–immune sample, spaced 3 h apart. Motion between saves is interpolated
+by stable cell ID. Both electrical conditions use the same geometry.
+
+**Live** integrates a passive RC model in a worker. It uses the original
+Growth parameters (rest −70 mV, capacitance 10 pF, leak 0.02 nS, coupled
+junction 0.75 nS). A 1 nS applied conductance toward −38 mV drives the same
+42 initially leftmost cells for 128 ms every 720 modeled ms. This repeated
+surface stimulus makes the response visible. Coupled and zero-edge conditions
+each carry their own state by cell ID. New IDs appear electrically at the
+saved boundary, start at rest, and have no inferred parent.
+While a cell fades in before that boundary, its coupled-view display borrows
+the mean current voltage color of active neighbors from its first saved
+contact list. The uncoupled view and cells with no active neighbors use the
+rest color. At electrical entry the coupled-view tint eases into the solved
+color over 32 modeled ms. The solver and voltage traces retain the original
+rest initialization and subsequent values.
+
+At exact saves, the solver uses the archived graph. Between them it infers
+contacts every 32 electrical ms from the interpolated geometry of persistent
+cells and the last saved geometry of departing cells. The rule is a center
+distance at most 1.06 times the sum of the radii. Contacts are held between
+updates. This inferred graph matches all nine archived graphs at the saved
+geometries. Eight 3 h geometry intervals run over 3.072 s on an illustrative
+electrical clock. The color scale spans −70 to −52 mV to make spread visible.
+Selected-cell values and traces retain the full modeled voltage.
+
+**Saved** compares the archived Full 3D and GJ-off voltage readouts at 0.16 s
+after independently initializing each stage. During playback only the visible
+motion and colors are interpolated. The saved frame fixes the readout and
+graph until the next sample. Append `&voltage=saved` to open this mode directly.
+
+The passive equation follows the held-network approach used in the
+PhysiVolt/BETSE comparison. With pacing disabled, the browser solver
+reproduces held-graph Growth readouts within the precision of the archived
+values. The browser adds illustrative pacing and interpolated contacts.
+The modeled voltages have no feedback into the growth in either mode.
+
+## Ion-resolved Growth
+
+[Open the offline-computed replay](../?tour=1&chapter=growth-ionic) to
+follow modeled voltage across all nine archived PhysiCell frames (859 to
+1,968 cells). The [replay data](growth-ionic.json) also include the passive
+RC series for numerical comparison. The 24
+simulated hours of morphology run on a separate 0–3,072 ms electrical
+clock. Both models receive the same recurring 128 ms stimulus targeting
+−38 mV with 1 nS conductance on the 42 leftmost starting cells.
+
+Saved contacts are used at each 3 h boundary. Between saves, contacts
+are inferred every 32 modeled ms from interpolated positions and radii.
+The same graph drives both arms. Every retained cell carries its voltage
+across a boundary, and the ion-resolved arm also carries its intracellular
+Na and K amounts. The 1,109 entering cells join at their first saved
+appearance and start with assumed resting voltage and ion concentrations.
+The archive does not identify their parents. The viewer eases new cell
+colors from their neighbors into the simulated values over 160 modeled ms.
+This affects cell fills only. These parameters and clocks
+are illustrative and no modeled electrical quantity feeds back into growth.
+
+Voltage samples are exported every 16 modeled ms at 0.01 mV precision
+with saved roster IDs to check row order. Both models use the same color
+scale, and the chart follows the same reference cell through all stages.
+Across saved cells and times the largest unrounded model difference was
+0.337 mV for these assumptions.
+
+## Parent to daughter
 
 `division.json` uses ten captured geometries from the verified continuous
 PhysiVolt replay of 210 → 327. Its electrical clock spans **24 s**, with

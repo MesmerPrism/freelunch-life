@@ -58,16 +58,18 @@ RERUN.md
 
 Quest conference viewer
 -----------------------
-quest/ opens on the 2,218-link mixed-depth condition and compares it with
-the 2,218-link within-layer condition from data/fixed-replay.json. Both use
-the same shape and surface stimulus. Growth and Parent to daughter are
-separate modes in the same viewer. These electrical replays model voltage
-on simulated geometry.
+quest/?conference=1 compares 3,680 inferred 3D contacts with the 2,218
+contacts that remain within layers. Both runs use the same shape and
+surface stimulus. The submitted equal-link-count case remains in the
+Wiring view menu.
 
-Growth displays the same nine saved 24-hour geometries under both arms.
-Each stage shows its own passive voltage readout at 0.16 modeled seconds.
-The public desktop growth workspace applies positional edits only within a
-paused snapshot. The saved PhysiCell trajectories supply growth playback.
+Conference Growth computes passive voltage over nine saved PhysiCell
+geometries. The model updates contacts during interpolated growth and
+carries voltage by cell ID. Ion-resolved Growth in the full walkthrough
+uses the same simulated geometries with precomputed voltage from a model
+that carries sodium and potassium state. The illustrative electrical
+clock is separate from the 24-hour growth clock. The public desktop
+growth workspace supports positional edits within a paused snapshot.
 
 Parent to daughter follows voltage continuously across a 24-second
 PhysiCell capture with held geometry and exact before/after birth

@@ -16,15 +16,34 @@ For the older fixed viewer's sampled traces, `tools/replay_readout.py` can read 
 
 ## Quest replay viewer
 
-Open [the fixed conference comparison](quest/?mode=topology&case=matched)
-in Quest Browser, then choose **Enter VR**. The mixed-depth and within-layer
-conditions use the same 859 cells, stimulus and total link count. The trigger
-selects a cell. Move the thumbstick to open or close the slice. The panel
-contains Play, Compare and Reset.
+Open [the conference demo](quest/?conference=1) in Quest Browser, then
+choose **Enter VR**. Wiring compares all 3,680 distance-based contacts
+with the 2,218 contacts that remain after removing cross-depth links.
+Both graphs use the same 859 cells and the same pulse on 42 surface
+cells. Every cell has a link in both cases. The chart plots the first
+240 ms of mean voltage rise across 14 core cells. **Show links** reveals
+both graphs. Slicing changes the view while each model uses its full graph.
 
-The [Growth](quest/?mode=growth) and [Parent to daughter](quest/?mode=division)
-routes use the same controls. Growth switches between saved stages of a
-prescribed simulation. The division mode follows one parent into its daughter
-and carries modeled voltage across the birth. The
+In the browser's **Wiring view** menu, **Degree-matched · side pulse**
+and **Degree-matched · pole pulse** hold the number of links per cell fixed
+and move the same stimulus for both cases. That comparison uses the
+independently checked edge lists and pulse indices linked above. The
+original equal-link result is available under **Submitted results**.
+
+In **Submitted results**, Mixed depths samples 2,218 links from the full 3,680-link graph with seed 713.
+The sample matches the total link count and can change each cell's number of
+links. Cells 446, 451 and 716 have zero links in that sample. The within-layer
+case has zero unlinked cells. Pale rims mark zero-degree cells when the links
+are visible. A cut or foreground cells can conceal other links in the view.
+
+In [conference Growth](quest/?conference=1&chapter=growth), live modeled
+voltage carries forward as the geometry interpolates between saved stages
+and inferred contacts change. [Ion-resolved Growth](quest/?tour=1&chapter=growth-ionic)
+in the full walkthrough shows precomputed sodium and potassium membrane
+dynamics with recurring surface pulses and changing contacts across 24
+simulated hours. Retained cells carry their electrical state across the saved stages.
+The full walkthrough also includes
+[Parent to daughter](quest/?tour=1&chapter=division), which follows one
+parent into its daughter and carries modeled voltage across the birth. The
 [publication library](quest/library.html) provides separate morphology previews.
 See the [replay data and source checks](quest/data/README.md).

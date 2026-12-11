@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#17232c">
+    <title>Quest presenter | freelunch.life</title>
+    <link rel="icon" href="./icon-192.png">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="stylesheet" href="../assets/site-shell.css">
+    <link rel="stylesheet" href="./presenter.css">
+    <script type="module" src="./pwa.mjs"></script>
+    <script type="module" src="./presenter.mjs"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="../">freelunch.life</a>
+      <a class="tour-link" href="./?tour=1">Walkthrough</a>
+    </header>
+    <main class="presenter-main">
+      <h1>Quest presenter</h1>
+      <section class="presenter-status" aria-label="Headset connection">
+        <p id="connection"><span class="connection-dot" aria-hidden="true"></span><strong id="headset-name">Headset</strong></p>
+        <p id="link-status" role="status">Looking for a saved headset…</p>
+        <p id="setup-note" hidden>Open your private phone setup link to connect to the Quest. Start the immersive session from the Quest Browser.</p>
+      </section>
+
+      <fieldset id="controls" disabled hidden>
+        <legend class="visually-hidden">Headset controls</legend>
+        <section class="panel stage" aria-labelledby="stage-title">
+          <div class="stage-heading">
+            <h2 id="stage-title">Current chapter</h2>
+            <output id="read-time" for="seek"></output>
+          </div>
+          <label for="chapters">Chapter</label>
+          <select id="chapters"></select>
+          <div id="reading" class="selected-reading" hidden></div>
+        </section>
+
+        <section id="playback" class="panel" aria-labelledby="playback-heading" hidden>
+          <h2 id="playback-heading">Playback and slice</h2>
+          <div class="button-row">
+            <button type="button" class="primary" id="play">Play</button>
+            <button type="button" id="reset">Reset</button>
+          </div>
+          <label class="range-control" for="seek">Timeline <input id="seek" type="range" min="0" max="0" step="1" value="0"></label>
+          <label class="range-control" for="slice">
+            <span>Visible depth <output id="read-slice" for="slice"></output></span>
+            <input id="slice" type="range" min="0" max="1" step=".025" value="1">
+          </label>
+        </section>
+
+        <section id="inspect" class="panel" aria-labelledby="inspect-heading" hidden>
+          <h2 id="inspect-heading">Comparison</h2>
+          <div id="comparison" hidden>
+            <select id="conditions" aria-labelledby="inspect-heading"></select>
+          </div>
+        </section>
+      </fieldset>
+
+      <p class="command-message" id="command-result" role="status" hidden></p>
+      <button type="button" class="forget" id="forget" hidden>Forget this headset</button>
+    </main>
+  </body>
+</html>
