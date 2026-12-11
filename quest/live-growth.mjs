@@ -23,6 +23,7 @@ export function createLiveGrowth(data, { fullHistory = false } = {}) {
   let tick = 0, graphTick = -1, contacts, priorContacts;
   const checkpoints = new Map();
   let history = [];
+  const voltageSlots = new Array(historyTicks + 1);
 
   function updateGraph() {
     const index = Math.floor(tick / TICKS_PER_STAGE);
@@ -39,9 +40,16 @@ export function createLiveGrowth(data, { fullHistory = false } = {}) {
 
   function record() {
     const index = Math.floor(tick / TICKS_PER_STAGE);
-    const voltage = CONDITIONS.map((condition) => Float32Array.from(solver.values(condition)));
-    history.push({ tick, map: data.cellMaps[data.samples[index].geometry], voltage });
     while (history.length && history[0].tick < tick - historyTicks) history.shift();
+    const slot = tick % voltageSlots.length;
+    const source = CONDITIONS.map((condition) => solver.values(condition));
+    if (voltageSlots[slot]?.[0].length !== source[0].length) {
+      voltageSlots[slot] = source.map((values) => new Float32Array(values.length));
+    }
+    const voltage = voltageSlots[slot];
+    voltage[0].set(source[0]);
+    voltage[1].set(source[1]);
+    history.push({ tick, map: data.cellMaps[data.samples[index].geometry], voltage });
   }
 
   function reset() {

@@ -22,15 +22,25 @@ try {
         <canvas aria-label="Synthetic WebXR scene"></canvas>
         <script type="module">
           import { createScene } from "/quest/scene.mjs";
-          import { InstancedMesh } from "/lab/fixed/renderer/vendor/three.module.min.js";
+          import { Group, InstancedMesh } from "/lab/fixed/renderer/vendor/three.module.min.js";
           ${new URL(route.request().url()).search ? xrEmulatorSource : ""}
           const canvas = document.querySelector("canvas");
-          window.stereoStats = { bounds: 0, draws: [] };
+          window.stereoStats = { bounds: 0, draws: [], tracePaints: 0 };
           if (new URLSearchParams(location.search).has("stereo")) {
+            const update = Group.prototype.updateWorldMatrix;
+            Group.prototype.updateWorldMatrix = function (...args) {
+              if (this.name === "VR exhibit") window.exhibit = this;
+              return update.apply(this, args);
+            };
             const compute = InstancedMesh.prototype.computeBoundingSphere;
             InstancedMesh.prototype.computeBoundingSphere = function () {
               stereoStats.bounds++;
               return compute.call(this);
+            };
+            const fill = CanvasRenderingContext2D.prototype.fillRect;
+            CanvasRenderingContext2D.prototype.fillRect = function (x, y, width, height) {
+              if (x === 40 && y === 253 && width === 950 && height === 364) stereoStats.tracePaints++;
+              return fill.call(this, x, y, width, height);
             };
             const gl = WebGL2RenderingContext.prototype;
             const viewport = gl.viewport;
@@ -260,7 +270,8 @@ try {
       Math.floor(id / 192) * 5, 2.5]);
     const shifted = cells.map(([id, x, y, z, radius]) => [id, x + 1, y, z, radius]);
     window.growth = { ...frame, modeId: "growth", cells, domainCells: cells.concat(shifted), preload: cells.length,
-      voltages: cells.map(() => -65), edges: [], selectedId: null };
+      voltages: cells.map(() => -65), edges: [], selectedId: null, guided: true,
+      traceSeries: [[[0, -70], [96, -65]]], traceTime: 0, traceTimeRange: [0, 96] };
     window.shifted = shifted;
     scene.draw(growth);
   });
@@ -269,8 +280,11 @@ try {
   const stereo = await page.evaluate(() => {
     const draws = stereoStats.draws.slice(-2);
     const before = stereoStats.bounds;
-    for (let i = 0; i < 6; i++) scene.drawMotion({ ...growth, cells: i % 2 ? growth.cells : shifted });
-    return { draws, recalculated: stereoStats.bounds - before };
+    const tracePaints = stereoStats.tracePaints;
+    for (let i = 0; i < 6; i++) {
+      scene.drawMotion({ ...growth, cells: i % 2 ? growth.cells : shifted, traceTime: (i + 1) * 8 });
+    }
+    return { draws, recalculated: stereoStats.bounds - before, tracePaints: stereoStats.tracePaints - tracePaints };
   });
   console.log("Stereo Growth cell draws and bound recalculations:", JSON.stringify(stereo));
   assert.equal(stereo.draws.length, 2);
@@ -278,6 +292,39 @@ try {
   assert.equal(stereo.draws[0].count, stereo.draws[1].count, "both eyes use the same Growth mesh");
   assert(stereo.draws.every(({ count }) => count <= 240), "XR Growth cells need a bounded triangle count");
   assert.equal(stereo.recalculated, 0, "interpolated positions are inside the precomputed Growth envelope");
+  assert.equal(stereo.tracePaints, 1, "motion updates share one headset chart texture repaint");
+  await page.waitForFunction(() => window.exhibit, undefined, { timeout: 2500 });
+  const anchor = await page.evaluate(() => exhibit.position.toArray());
+  await page.evaluate(() => emulator.look(34));
+  await page.waitForTimeout(470);
+  assert.deepEqual(await page.evaluate(() => exhibit.position.toArray()), anchor, "normal side glances keep the exhibit anchored");
+  await page.evaluate(() => emulator.look(79));
+  await page.waitForTimeout(170);
+  assert.deepEqual(await page.evaluate(() => exhibit.position.toArray()), anchor, "a brief look away should not recenter");
+  await page.evaluate(() => emulator.look(0));
+  await page.waitForTimeout(420);
+  assert.deepEqual(await page.evaluate(() => exhibit.position.toArray()), anchor, "returning to the exhibit cancels recentering");
+  await page.evaluate(() => emulator.look(79));
+  await page.waitForFunction(() => Math.abs(exhibit.position.x) > .3);
+  assert(await page.evaluate(() => exhibit.position.z < -.8), "the exhibit should move through a viewing arc");
+  await page.waitForFunction(() => Math.abs(exhibit.rotation.y - 79 * Math.PI / 180) < .02);
+  const alignment = await page.evaluate(() => {
+    const x = exhibit.position.x, z = exhibit.position.z;
+    const facing = Math.sin(exhibit.rotation.y) * -x + Math.cos(exhibit.rotation.y) * -z;
+    return facing / Math.hypot(x, z);
+  });
+  assert(alignment > .999, "the repositioned panel faces back toward the headset");
+  await page.evaluate(() => {
+    const graph = { label: "All 3D contacts", count: 0, peak: "+0 mV core peak", edges: [], crossDepth: [], voltages: [-65] };
+    scene.draw({ ...frame, modeId: "topology", cells: [[5, 0, 0, 0, 9]], edges: [], voltages: [-65],
+      wiring: [graph, { ...graph, label: "Within layers" }] });
+  });
+  assert.deepEqual(await page.evaluate(() => exhibit.children.filter((child) =>
+    child.name === "Wiring case label").map((label) => [label.isMesh, label.rotation.y])), [[true, 0], [true, 0]],
+    "both Wiring labels are planes with the same yaw as the exhibit");
+  if (evidence) await page.screenshot({ path: resolve(evidence, "quest-stereo-recentered.png") });
+  console.log("Stereo XR recentering: anchored glance, canceled transient, eased arc, facing and fixed labels");
+
   await page.evaluate(() => emulator.end());
   assert.deepEqual(errors, []);
 } finally {

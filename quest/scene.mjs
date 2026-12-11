@@ -1,8 +1,8 @@
 import {
   AmbientLight, BufferGeometry, CanvasTexture, CircleGeometry, Color, DirectionalLight,
-  DynamicDrawUsage, Float32BufferAttribute, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Line, LineBasicMaterial,
+  DynamicDrawUsage, Float32BufferAttribute, Group, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, Line, LineBasicMaterial, LinearFilter,
   LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshPhongMaterial, PerspectiveCamera,
-  Plane, PlaneGeometry, Quaternion, Raycaster, Scene, Sphere, SphereGeometry, Sprite, SpriteMaterial, SRGBColorSpace, TextureLoader,
+  Plane, PlaneGeometry, Quaternion, Raycaster, Scene, Sphere, SphereGeometry, SRGBColorSpace, TextureLoader,
   Vector2, Vector3, WebGLRenderer,
 } from "../lab/fixed/renderer/vendor/three.module.min.js";
 import { createViewSliders } from "./view-sliders.mjs";
@@ -22,6 +22,10 @@ const PANEL_HEIGHT = 708;
 const PANEL_BACKGROUND = "#13253a";
 const XR_DISTANCE = 1.62;
 const XR_STAGE_Y = -.08;
+const RECENTER_COSINE = Math.cos(55 * Math.PI / 180);
+const RECENTER_DWELL_MS = 360;
+const RECENTER_SLIDE_MS = 460;
+const XR_TRACE_PAINT_MS = 100;
 const TOUR_PANEL = { height: 920, width: 1.38, x: .96, y: .035, z: .10 };
 
 function colorFor(value, range, target) {
@@ -239,11 +243,12 @@ function createWiringBadge(index) {
   const context = surface.getContext("2d");
   const texture = new CanvasTexture(surface);
   texture.colorSpace = SRGBColorSpace;
-  const sprite = new Sprite(new SpriteMaterial({ map: texture, depthWrite: false, toneMapped: false }));
-  sprite.scale.set(.68, .68 * surface.height / surface.width, 1);
+  const mesh = new Mesh(new PlaneGeometry(.68, .68 * surface.height / surface.width),
+    new MeshBasicMaterial({ map: texture, depthWrite: false, toneMapped: false }));
+  mesh.name = "Wiring case label";
   let previous;
   return {
-    sprite,
+    mesh,
     update({ label, count, peak, unlinked, total, showTotal }) {
       const isolated = unlinked?.size ?? 0;
       const signature = [label, count, peak, isolated, total, showTotal].join("|");
@@ -272,9 +277,16 @@ function createPanel() {
   surface.width = PANEL_WIDTH;
   surface.height = PANEL_HEIGHT;
   const context = surface.getContext("2d");
-  const texture = new CanvasTexture(surface);
-  texture.colorSpace = SRGBColorSpace;
-  const mesh = new Mesh(new PlaneGeometry(1.13, 1.13 * PANEL_HEIGHT / PANEL_WIDTH), new MeshBasicMaterial({ map: texture }));
+  function panelTexture() {
+    const texture = new CanvasTexture(surface);
+    texture.colorSpace = SRGBColorSpace;
+    // The live chart changes many times within a run.
+    texture.generateMipmaps = false;
+    texture.minFilter = LinearFilter;
+    return texture;
+  }
+  const mesh = new Mesh(new PlaneGeometry(1.13, 1.13 * PANEL_HEIGHT / PANEL_WIDTH),
+    new MeshBasicMaterial({ map: panelTexture() }));
   let buttons = [];
   let previous = [];
   let frame;
@@ -456,8 +468,7 @@ function createPanel() {
       mesh.geometry.dispose();
       mesh.geometry = new PlaneGeometry(width, width * height / PANEL_WIDTH);
       mesh.material.map.dispose();
-      mesh.material.map = new CanvasTexture(surface);
-      mesh.material.map.colorSpace = SRGBColorSpace;
+      mesh.material.map = panelTexture();
       previous = [];
     },
     update(next) {
@@ -519,6 +530,7 @@ export function createScene(canvas, {
   fill.position.set(1.4, .15, 1.8);
   const camera = new PerspectiveCamera(49, 1, 0.025, 20);
   const stage = new Group();
+  stage.name = "VR exhibit";
   stage.add(key, key.target, fill, fill.target);
   const volume = new Group();
   const secondVolume = new Group();
@@ -526,8 +538,8 @@ export function createScene(canvas, {
   secondVolume.rotation.order = "YXZ";
   secondVolume.visible = false;
   const wiringBadges = WIRING_COLORS.map((_, index) => createWiringBadge(index));
-  for (const { sprite } of wiringBadges) sprite.visible = false;
-  stage.add(volume, secondVolume, ...wiringBadges.map(({ sprite }) => sprite));
+  for (const { mesh } of wiringBadges) mesh.visible = false;
+  stage.add(volume, secondVolume, ...wiringBadges.map(({ mesh }) => mesh));
   scene.add(stage);
   const panel = createPanel();
   panel.mesh.visible = false;
@@ -659,6 +671,8 @@ export function createScene(canvas, {
   let session = null;
   let entering = false;
   let placed = false;
+  let lookAwaySince, recenter;
+  let lastXrTracePaint = -Infinity;
   let nextProbe = 0;
   let stickDirection = null;
   let nextStick = 0;
@@ -725,9 +739,9 @@ export function createScene(canvas, {
     const scale = wiring ? (active ? .62 : .79) : active ? (candidate ? .70 : tall ? .86 : .84) : 1;
     volume.scale.setScalar(scale);
     secondVolume.scale.setScalar(scale);
-    wiringBadges.forEach(({ sprite }, index) => {
-      sprite.visible = index < (frame?.wiring?.length ?? 0);
-      sprite.position.set(index === 0 ? volume.position.x : secondVolume.position.x,
+    wiringBadges.forEach(({ mesh }, index) => {
+      mesh.visible = index < (frame?.wiring?.length ?? 0);
+      mesh.position.set(index === 0 ? volume.position.x : secondVolume.position.x,
         active ? (candidate ? .432 : .408) : .55, .08);
     });
     panel.setTourLayout(tall);
@@ -1078,8 +1092,18 @@ export function createScene(canvas, {
 
   function drawMotion(next) {
     drawModel(next);
-    panel.updateTrace(next);
-    desktopRender();
+    if (session) {
+      // The moving cells still use every motion frame. Pace the chart texture
+      // uploads so they don't compete with the two headset draw passes.
+      const now = performance.now();
+      if (now - lastXrTracePaint >= XR_TRACE_PAINT_MS) {
+        panel.updateTrace(next);
+        lastXrTracePaint = now;
+      }
+    } else {
+      panel.updateTrace(next);
+      desktopRender();
+    }
   }
 
   function draw(next) {
@@ -1183,11 +1207,9 @@ export function createScene(canvas, {
     const spheres = bounds ? [volume, secondVolume].filter((group) => group.visible).map((group) =>
       ({ position: group.position, radius: bounds.radius * group.scale.x })) : [];
     const rails = sliders.group.visible ? sliders.group.children : [];
-    const planes = [panel.mesh, media, ...rails].filter((item) => item.visible).map(({ position, geometry, scale }) =>
-      ({ position, halfWidth: geometry.parameters.width * scale.x / 2, halfHeight: geometry.parameters.height * scale.y / 2 }));
-    for (const { sprite } of wiringBadges) {
-      if (sprite.visible) planes.push({ position: sprite.position, halfWidth: sprite.scale.x / 2, halfHeight: sprite.scale.y / 2 });
-    }
+    const planes = [panel.mesh, media, ...rails, ...wiringBadges.map(({ mesh }) => mesh)]
+      .filter((item) => item.visible).map(({ position, geometry, scale }) =>
+        ({ position, halfWidth: geometry.parameters.width * scale.x / 2, halfHeight: geometry.parameters.height * scale.y / 2 }));
 
     let distance = XR_DISTANCE;
     const head = pose.transform.position;
@@ -1211,22 +1233,67 @@ export function createScene(canvas, {
     return distance;
   }
 
-  function placeStage(xrFrame) {
-    const space = renderer.xr.getReferenceSpace();
-    const pose = space && xrFrame.getViewerPose(space);
-    if (!pose) return false;
-    const { position, orientation } = pose.transform;
-    headRotation.set(orientation.x, orientation.y, orientation.z, orientation.w);
-    forward.set(0, 0, -1).applyQuaternion(headRotation);
-    forward.y = 0;
-    if (forward.lengthSq() < 1e-5) forward.set(0, 0, -1);
-    forward.normalize();
-    stage.position.set(position.x, position.y + XR_STAGE_Y, position.z).addScaledVector(forward, fitXrStage(pose));
-    stage.rotation.y = Math.atan2(-forward.x, -forward.z);
+  function setStagePose(x, y, z, headX, headZ) {
+    stage.position.set(x, y, z);
+    stage.rotation.y = Math.atan2(headX - x, headZ - z);
     stage.visible = true;
     stage.updateWorldMatrix(true, true);
     updateClip();
-    return true;
+  }
+
+  function updateStagePose(time, xrFrame, draggingSlider) {
+    const space = renderer.xr.getReferenceSpace();
+    const pose = space && xrFrame.getViewerPose(space);
+    if (!pose) {
+      lookAwaySince = undefined;
+      return;
+    }
+    const { position, orientation } = pose.transform;
+    if (recenter) {
+      const elapsed = Math.min(1, (time - recenter.started) / RECENTER_SLIDE_MS);
+      const eased = elapsed * elapsed * (3 - 2 * elapsed);
+      const angle = recenter.angle + recenter.turn * eased;
+      const radius = recenter.radius + (recenter.targetRadius - recenter.radius) * eased;
+      const x = recenter.x + Math.sin(angle) * radius;
+      const z = recenter.z + Math.cos(angle) * radius;
+      setStagePose(x, recenter.y + (recenter.targetY - recenter.y) * eased, z, position.x, position.z);
+      if (elapsed === 1) recenter = undefined;
+      return;
+    }
+
+    headRotation.set(orientation.x, orientation.y, orientation.z, orientation.w);
+    forward.set(0, 0, -1).applyQuaternion(headRotation);
+    forward.y = 0;
+    if (forward.lengthSq() < .04) {
+      lookAwaySince = undefined;
+      if (placed) return;
+      forward.set(0, 0, -1);
+    }
+    forward.normalize();
+    if (!placed) {
+      const distance = fitXrStage(pose);
+      setStagePose(position.x + forward.x * distance, position.y + XR_STAGE_Y,
+        position.z + forward.z * distance, position.x, position.z);
+      placed = true;
+      return;
+    }
+
+    const dx = stage.position.x - position.x;
+    const dz = stage.position.z - position.z;
+    const radius = Math.hypot(dx, dz);
+    if (draggingSlider || (radius > 1e-4 && (dx * forward.x + dz * forward.z) / radius >= RECENTER_COSINE)) {
+      lookAwaySince = undefined;
+      return;
+    }
+    lookAwaySince ??= time;
+    if (time - lookAwaySince < RECENTER_DWELL_MS) return;
+    const targetAngle = Math.atan2(forward.x, forward.z);
+    const angle = radius > 1e-4 ? Math.atan2(dx, dz) : targetAngle;
+    const difference = targetAngle - angle;
+    recenter = { started: time, x: position.x, y: stage.position.y, z: position.z, angle, radius,
+      turn: Math.atan2(Math.sin(difference), Math.cos(difference)),
+      targetY: position.y + XR_STAGE_Y, targetRadius: fitXrStage(pose) };
+    lookAwaySince = undefined;
   }
 
   function controlWithStick(time) {
@@ -1252,10 +1319,11 @@ export function createScene(canvas, {
 
   function xrRender(time, xrFrame) {
     if (!xrFrame || !session) return;
-    if (!placed) placed = placeStage(xrFrame);
+    const draggingSlider = controllers.some(({ slider }) => slider);
+    updateStagePose(time, xrFrame, draggingSlider);
     if (placed) {
       onFrame(time);
-      if (!controllers.some(({slider}) => slider)) controlWithStick(time);
+      if (!draggingSlider) controlWithStick(time);
       for (const controller of controllers) {
         if (controller.slider && controller.source) applySlider(controllerHit(controller, controller.slider));
       }
@@ -1282,6 +1350,7 @@ export function createScene(canvas, {
     defaultView(frame?.modeId);
     if (session) {
       placed = false;
+      lookAwaySince = recenter = undefined;
       stage.visible = false;
     } else {
       desktopRender();
@@ -1292,6 +1361,7 @@ export function createScene(canvas, {
     if (session !== ended) return;
     session = null;
     placed = false;
+    lookAwaySince = recenter = undefined;
     panel.highlight(null);
     stage.position.set(0, 0, 0);
     stage.rotation.set(0, 0, 0);
@@ -1337,6 +1407,7 @@ export function createScene(canvas, {
     }
     if (!renderer.xr.isPresenting) return false;
     session = requested;
+    lastXrTracePaint = -Infinity;
     session.addEventListener("end", () => endSession(requested), { once: true });
     placed = false;
     nextProbe = 0;

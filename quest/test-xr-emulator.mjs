@@ -19,17 +19,21 @@ export const xrEmulatorSource = `
             const head = new Vector3(0, 1.65, 0), hand = new Vector3(0, 1.4, 0);
             const aim = new Vector3(0, 0, -1), inputRotation = new Quaternion();
             const projection = new PerspectiveCamera(55, (stereo ? 425 : 850) / 600, 0.025, 20).projectionMatrix.toArray();
-            const headTransform = {
-              position: { x: 0, y: 1.65, z: 0 }, orientation: { x: 0, y: 0, z: 0, w: 1 },
-              matrix: new Matrix4().makeTranslation(head.x, head.y, head.z).toArray(),
-            };
-            const views = (stereo ? ["left", "right"] : ["left"]).map((eye) => {
-              const x = stereo ? (eye === "left" ? -.032 : .032) : 0;
-              return { eye, projectionMatrix: projection, transform: {
-                ...headTransform, position: { ...headTransform.position, x },
-                matrix: new Matrix4().makeTranslation(x, head.y, head.z).toArray(),
-              } };
-            });
+            const headTransform = {}, views = [];
+            function look(degrees) {
+              const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), degrees * Math.PI / 180);
+              function transform(position) {
+                return { position, orientation: turn,
+                  matrix: new Matrix4().compose(position, turn, new Vector3(1, 1, 1)).toArray() };
+              }
+              Object.assign(headTransform, transform(head));
+              views.splice(0, views.length, ...(stereo ? ["left", "right"] : ["left"]).map((eye) => {
+                const x = stereo ? (eye === "left" ? -.032 : .032) : 0;
+                const eyePosition = new Vector3(x, 0, 0).applyQuaternion(turn).add(head);
+                return { eye, projectionMatrix: projection, transform: transform(eyePosition) };
+              }));
+            }
+            look(0);
             const source = {
               handedness: "right", targetRayMode: "tracked-pointer", targetRaySpace: {},
               gamepad: { axes: [0, 0, 0, 0] },
@@ -64,6 +68,7 @@ export const xrEmulatorSource = `
             window.emulator = {
               requestCount: () => requestCount,
               endCount: () => endCount,
+              look,
               connect: () => dispatch("inputsourceschange", { added: [source], removed: [] }),
               point: (x, y, z) => aim.set(x, y, z),
               trigger: () => dispatch("select", { inputSource: source, frame: tracker }),

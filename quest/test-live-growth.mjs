@@ -56,3 +56,30 @@ test("conference trace includes every tick and starts fresh when Growth loops", 
   live.advanceTo(last, 0);
   assert.deepEqual(live.traces(data.focusId)[0], completed);
 });
+
+test("Growth loop reuses its voltage history storage", () => {
+  const Base = globalThis.Float32Array;
+  let allocations = 0;
+  globalThis.Float32Array = class extends Base {
+    constructor(...args) {
+      super(...args);
+      allocations++;
+    }
+  };
+  try {
+    const live = createLiveGrowth(data, { fullHistory: true });
+    const last = data.samples.length - 1;
+    live.advanceTo(last);
+    const first = live.traces(data.focusId);
+    allocations = 0;
+    for (let loop = 0; loop < 2; loop++) {
+      live.advanceTo(0);
+      assert.deepEqual(live.traces(data.focusId)[0], [[0, -70, false]]);
+      live.advanceTo(last);
+      assert.deepEqual(live.traces(data.focusId), first);
+    }
+    assert.equal(allocations, 0, "a repeat playback should reuse the original voltage arrays");
+  } finally {
+    globalThis.Float32Array = Base;
+  }
+});
