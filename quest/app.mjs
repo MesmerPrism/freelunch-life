@@ -216,8 +216,10 @@ function useReplay(data, mode, wiringSettings) {
   }
   $("conditions").hidden = conferenceGrowth || isWiring || buttons.length === 1;
   $("title").textContent = data.title;
-  $("description").textContent = data.description;
-  $("source").textContent = data.source;
+  $("description").textContent = conferenceGrowth
+    ? "Play 24 simulated hours of PhysiCell growth. Passive voltage carries forward by cell ID and responds as inferred contacts change."
+    : data.description;
+  $("source").textContent = isGrowth ? "PhysiCell cancer-immune sample · modeled passive voltage" : data.source;
   if (data.sourceHref) link($("source"), "Source and data ↗", data.sourceHref);
   $("source").hidden = false;
   $("workbench").hidden = false;

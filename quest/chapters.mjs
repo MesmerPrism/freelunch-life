@@ -25,7 +25,7 @@ export const CHAPTERS = [
     id: "growth", label: "Growth", group: "Growth and division",
     summary: "Watch growth across nine saved PhysiCell snapshots.",
     prompt: "Play the 24-hour run, then pause and compare coupling on and off at the same saved time.",
-    evidence: "Saved frames every 3 h · interpolated motion · 0.16 s modeled voltage per frame",
+    evidence: "Simulated geometry every 3 h · interpolated motion · passive voltage model",
     description: "Nine PhysiCell snapshots span 24 simulated hours. Live mode carries passive voltage by cell ID, updates inferred contacts on interpolated geometry and periodically drives the surface. Saved mode compares independent voltage readouts at 0.16 s. Both use the same growth geometry.",
     sourceHref: "./data/README.md",
   },
