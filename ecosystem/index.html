@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="A source-linked guide to tools for bioelectric modeling, cancer morphology, and visualization of multicellular simulations." />
+    <link rel="canonical" href="https://freelunch.life/ecosystem/" />
+    <title>Tools &amp; evidence | freelunch.life</title>
+    <link rel="stylesheet" href="../assets/site-shell.css" />
+    <link rel="stylesheet" href="ecosystem.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="wordmark" href="../">freelunch.life</a>
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="../#fixed">Walkthrough</a>
+        <a href="../#tools">Demos</a>
+        <a href="./" aria-current="page">Tools &amp; evidence</a>
+      </nav>
+    </header>
+
+    <main class="ecosystem">
+      <header class="ecosystem-intro">
+        <h1>Tools &amp; evidence</h1>
+        <p>Tools we found while investigating bioelectricity and cancer morphology, with links to the software and concrete examples of use.</p>
+        <nav class="ecosystem-jumps" aria-label="On this page">
+          <a href="#model">Model tissue</a>
+          <a href="#view">View simulations</a>
+          <a href="#measure">Inspect measurements</a>
+          <a href="#suggest">Suggest an addition</a>
+        </nav>
+      </header>
+
+      <section class="ecosystem-fit" aria-labelledby="fit-title">
+        <h2 id="fit-title">Where our viewer fits</h2>
+        <p>We use PhysiCell geometry to show how assumptions about cell-to-cell connections affect modeled voltage in 3D. In Growth, you can slice the spheroid, follow dividing cells and inspect simulated voltage as their neighborhoods change. A separate native BETSE example and a LeanBio comparison give readers two ways to check the scope of the electrical modeling.</p>
+        <p>Measured workflows below show what a future connection to experiments would need. In the examples we checked, calibrated membrane voltage was still missing on the same tracked cells throughout a changing 3D cancer tissue.</p>
+        <div class="ecosystem-links">
+          <a href="../#stimulus">Compare wiring assumptions</a>
+          <a href="../lab/tools/growth/">Open Growth</a>
+          <a href="../lab/tools/betse/">See the native BETSE example</a>
+          <a href="../#bistability">See the LeanBio comparison</a>
+        </div>
+      </section>
+
+      <section class="ecosystem-group" id="model" aria-labelledby="model-title">
+        <h2 id="model-title">Model tissue and voltage</h2>
+        <article class="ecosystem-entry" id="physicell">
+          <div class="ecosystem-tool">
+            <h3>PhysiCell &amp; Studio</h3>
+            <div class="ecosystem-links">
+              <a href="https://physicell.org/">PhysiCell</a>
+              <a href="https://github.com/PhysiCell-Tools/Studio-Guide">Studio guide</a>
+            </div>
+          </div>
+          <p>Simulates cell growth, division, motility and tissue interactions. Studio configures runs and displays saved cells and diffusing substrates.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published use.</strong> The PhysiCell paper includes a 3D tumor and immune-cell example. Our Growth demo draws its geometry from a run of that sample.</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC5841829/">PhysiCell paper</a>
+            <a href="../lab/tools/growth/provenance.md">Growth provenance</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="betse">
+          <div class="ecosystem-tool">
+            <h3>BETSE</h3>
+            <div class="ecosystem-links"><a href="https://github.com/betsee/betse">Source and documentation</a></div>
+          </div>
+          <p>Models ion transport, membrane voltage and electrical coupling in 2D tissue. Native outputs include voltage fields and traces.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published use.</strong> Norfleet and colleagues used BETSE alongside optical measurements to study electrical patterns in stem-cell colonies. Our native 2D demo runs BETSE’s own default example.</p>
+            <a href="https://doi.org/10.3390/cells13131136">Norfleet et al.</a>
+            <a href="../lab/tools/betse/provenance.md">Demo provenance</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="leanbio">
+          <div class="ecosystem-tool">
+            <h3>LeanBio</h3>
+            <div class="ecosystem-links"><a href="https://github.com/fractastical/leanbio">Source</a></div>
+          </div>
+          <p>Packages mathematical models and machine-checked statements in Lean. Each result depends on the specified equations and assumptions.</p>
+          <div class="ecosystem-use">
+            <p><strong>Project example.</strong> The bistability demo links a modeled coupling comparison to its pinned Lean source. The proof covers the stated mathematical model.</p>
+            <a href="../#bistability">Example and proof</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="ecosystem-group" id="view" aria-labelledby="view-title">
+        <h2 id="view-title">View simulated cells and fields</h2>
+        <article class="ecosystem-entry" id="simularium">
+          <div class="ecosystem-tool">
+            <h3>Simularium</h3>
+            <div class="ecosystem-links">
+              <a href="https://simularium.allencell.org/">Web viewer</a>
+              <a href="https://simularium.allencell.org/tutorial">Conversion guide</a>
+            </div>
+          </div>
+          <p>Plays and shares 3D simulation trajectories in a browser. PhysiCell output can be converted to its trajectory format.</p>
+          <div class="ecosystem-use">
+            <p><strong>Documented exchange.</strong> The PhysiCell Studio paper shows an exported model in Simularium, with its own 3D playback and sharing workflow.</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11211762/">Studio paper, Fig. 18</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="pcdl-paraview">
+          <div class="ecosystem-tool">
+            <h3>pcdl &amp; ParaView</h3>
+            <div class="ecosystem-links">
+              <a href="https://github.com/elmbeech/physicelldataloader">pcdl</a>
+              <a href="https://www.paraview.org/">ParaView</a>
+            </div>
+          </div>
+          <p>Read PhysiCell XML/MAT outputs in Python and export cell glyphs and substrate fields for VTK-based visualization.</p>
+          <div class="ecosystem-use">
+            <p><strong>Tested exchange.</strong> We checked coordinates and fields in two exported snapshots. In the tested exporter, adjacent large IDs could collapse in float32, so a separate exact ID mapping matters for tracking.</p>
+            <a href="https://github.com/PhysiCell-Tools/vis3D/tree/main/ParaView">Maintainer’s ParaView workflow</a>
+          </div>
+        </article>
+      </section>
+
+      <section class="ecosystem-group" id="measure" aria-labelledby="measure-title">
+        <h2 id="measure-title">Inspect images, tracks and traces</h2>
+        <article class="ecosystem-entry" id="cancer-vsd">
+          <div class="ecosystem-tool">
+            <h3>Quicke’s voltage-imaging pipeline</h3>
+            <div class="ecosystem-links"><a href="https://github.com/peq10/cancer_vsd">Analysis code</a></div>
+          </div>
+          <p>Analyzes optical electrical activity using trial metadata, fluorescence ratio stacks and cell masks.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published cancer use.</strong> Quicke and colleagues imaged electrical activity in breast cancer monolayers. The public movies illustrate the results. Matched raw images, masks and traces are needed for a linked cell inspector.</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9652252/">Quicke et al.</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="ruhl">
+          <div class="ecosystem-tool">
+            <h3>Rühl’s trace workbook</h3>
+            <div class="ecosystem-links"><a href="https://pmc.ncbi.nlm.nih.gov/articles/instance/13477479/bin/41467_2026_76758_MOESM10_ESM.zip">Source-data ZIP</a></div>
+          </div>
+          <p>A workbook and line plot can show the published normalized fluorescence traces and provide a direct route back to individual values.</p>
+          <div class="ecosystem-use">
+            <p><strong>Tested readback.</strong> We parsed 30 traces from Fig. 6c. Matching workbook columns to the individual cells in the microscopy is still open.</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13477479/">Rühl et al.</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="arcos">
+          <div class="ecosystem-tool">
+            <h3>ARCOS &amp; napari</h3>
+            <div class="ecosystem-links">
+              <a href="https://pertzlab.github.io/arcos-gui/Usage/">ARCOS plugin</a>
+              <a href="https://napari.org/">napari</a>
+            </div>
+          </div>
+          <p>Finds collective signaling events in cell-track tables. The plugin overlays tracked cells and detected events with images.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published use and tested demo.</strong> The authors studied collective signaling, including ERK activity. Our check aligned the example tracks to the processed TIFF. That pairing supports visual inspection of a signaling reporter.</p>
+            <a href="https://doi.org/10.1083/jcb.202207048">ARCOS paper</a>
+            <a href="https://pertzlab.github.io/arcos-gui/Usage/#sample-data">Sample data</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="fiji-imaris">
+          <div class="ecosystem-tool">
+            <h3>Fiji &amp; Imaris</h3>
+            <div class="ecosystem-links">
+              <a href="https://fiji.sc/">Fiji</a>
+              <a href="https://imaris.oxinst.com/">Imaris</a>
+            </div>
+          </div>
+          <p>Prepare microscopy stacks in Fiji and use Imaris for 3D inspection, tracking and lineage work.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published cancer use.</strong> Alladin and colleagues document this handoff in long-term light-sheet imaging of mammary epithelial acini during tumor initiation.</p>
+            <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7373425/">Alladin et al.</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="vol-e">
+          <div class="ecosystem-tool">
+            <h3>Vol-E</h3>
+            <div class="ecosystem-links">
+              <a href="https://vole.allencell.org/">Web viewer</a>
+              <a href="https://github.com/AllenCell/vole-app">Source</a>
+            </div>
+          </div>
+          <p>Explore multichannel 3D microscopy, OME-Zarr volumes, time series and segmentation overlays in a browser.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published example.</strong> Allen’s EMT collection links 3D developmental microscopy to Vol-E. In one specimen we checked, the nuclear labels had one fewer frame than the raw images.</p>
+            <a href="https://www.nature.com/articles/s41592-026-03096-9">Hookway et al.</a>
+            <a href="https://www.allencell.org/past-foundational-projects.html">Allen’s viewer route</a>
+          </div>
+        </article>
+      </section>
+
+      <details class="ecosystem-checks">
+        <summary>How we checked the example data</summary>
+        <ul>
+          <li><strong>PhysiCell to VTK.</strong> We exported two XML/MAT snapshots with pcdl 4.1.9 and read them back with VTK 9.3.1. Sampled glyph and field values agreed within export precision. IDs 16,777,216 and 16,777,217 collapsed to the same value in the tested float32 array.</li>
+          <li><strong>Rühl Fig. 6c.</strong> We parsed 9,930 values from the workbook. Its timestamps increment by 0.2 s, and the imaging methods give a 4 Hz acquisition rate. The appropriate movie-to-workbook time mapping remains unresolved.</li>
+          <li><strong>ARCOS.</strong> In the bundled MDCK demo, native pixels and zero frame offset gave the best agreement between the track measurements and the processed image among the tested transforms. This check covers the processed example. <a href="https://github.com/pertzlab/arcos-gui/blob/0dd9998d3f10d128c3c552285610051d2b7d1228/src/arcos_gui/sample_data/_sample_data.py">Pinned sample loader</a></li>
+          <li><strong>Allen EMT.</strong> In specimen 3500006256_19, OME-Zarr metadata showed 121 frames in the raw image and 120 in the nuclear labels. A per-frame correspondence is needed before assuming an automatic overlay is valid.</li>
+        </ul>
+      </details>
+
+      <section class="ecosystem-feedback" id="suggest" aria-labelledby="suggest-title">
+        <h2 id="suggest-title">What should we add or correct?</h2>
+        <p>Send a tool, a concrete example of its use, and what it reads, displays or exports. A paper, public dataset or runnable demo helps us check the claim. We also welcome reports of format limits and cases where another tool already solves the same problem.</p>
+        <a class="ecosystem-action" href="https://github.com/MesmerPrism/freelunch-life/issues/new?template=ecosystem-evidence.md">Suggest a tool or correction <span aria-hidden="true">↗</span></a>
+        <p class="ecosystem-scope">Selected examples from a scoping review. Last reviewed <time datetime="2026-12-11">11 December 2026</time>.</p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>freelunch.life</span><a href="../">Walkthrough</a>
+      <a href="../PROVENANCE.txt">Public provenance</a><a href="../notices/">Notices</a>
+    </footer>
+  </body>
+</html>
