@@ -25,7 +25,7 @@
         <p>Tools we found while investigating bioelectricity and cancer morphology, with links to the software and concrete examples of use.</p>
         <nav class="ecosystem-jumps" aria-label="On this page">
           <a href="#model">Model tissue</a>
-          <a href="#view">View simulations</a>
+          <a href="#view">View simulations and XR</a>
           <a href="#measure">Inspect measurements</a>
           <a href="#suggest">Suggest an addition</a>
         </nav>
@@ -33,11 +33,12 @@
 
       <section class="ecosystem-fit" aria-labelledby="fit-title">
         <h2 id="fit-title">Where our viewer fits</h2>
-        <p>We use PhysiCell geometry to show how assumptions about cell-to-cell connections affect modeled voltage in 3D. In Growth, you can slice the spheroid, follow dividing cells and inspect simulated voltage as their neighborhoods change. A separate native BETSE example and a LeanBio comparison give readers two ways to check the scope of the electrical modeling.</p>
+        <p>Several tools already display multicellular simulations in 3D, and some can take them into a headset. Our viewer links that view to a specific question: how does modeled voltage change when we alter the assumed connections? In Growth, you can slice the spheroid, follow dividing cells and inspect modeled voltage as their neighborhoods change. The native BETSE example and LeanBio comparison document separate parts of the electrical work.</p>
         <p>Measured workflows below show what a future connection to experiments would need. In the examples we checked, calibrated membrane voltage was still missing on the same tracked cells throughout a changing 3D cancer tissue.</p>
         <div class="ecosystem-links">
           <a href="../#stimulus">Compare wiring assumptions</a>
           <a href="../lab/tools/growth/">Open Growth</a>
+          <a href="../quest/?conference=1">Open in Quest</a>
           <a href="../lab/tools/betse/">See the native BETSE example</a>
           <a href="../#bistability">See the LeanBio comparison</a>
         </div>
@@ -62,14 +63,43 @@
         </article>
         <article class="ecosystem-entry" id="betse">
           <div class="ecosystem-tool">
-            <h3>BETSE</h3>
-            <div class="ecosystem-links"><a href="https://github.com/betsee/betse">Source and documentation</a></div>
+            <h3>BETSE &amp; BETSEE</h3>
+            <div class="ecosystem-links">
+              <a href="https://github.com/betsee/betse">BETSE</a>
+              <a href="https://github.com/betsee/betsee">BETSEE desktop GUI</a>
+            </div>
           </div>
-          <p>Models ion transport, membrane voltage and electrical coupling in 2D tissue. Native outputs include voltage fields and traces.</p>
+          <p>Models ion transport, membrane voltage and electrical coupling in 2D tissue. Native outputs include voltage fields and traces. BETSEE provides a desktop interface for configuring and running the engine.</p>
           <div class="ecosystem-use">
             <p><strong>Published use.</strong> Norfleet and colleagues used BETSE alongside optical measurements to study electrical patterns in stem-cell colonies. Our native 2D demo runs BETSE’s own default example.</p>
             <a href="https://doi.org/10.3390/cells13131136">Norfleet et al.</a>
             <a href="../lab/tools/betse/provenance.md">Demo provenance</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="physiboss">
+          <div class="ecosystem-tool">
+            <h3>PhysiBoSS</h3>
+            <div class="ecosystem-links"><a href="https://github.com/PhysiBoSS/PhysiBoSS">Source</a></div>
+          </div>
+          <p>Couples the agent-based tissue model in PhysiCell to MaBoSS stochastic Boolean networks inside individual cells.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published use.</strong> The v2 paper demonstrates multicellular cancer models with intracellular signaling. It is an example of a second solver feeding back into cell behavior.</p>
+            <a href="https://doi.org/10.1038/s41540-023-00314-4">PhysiBoSS 2.0</a>
+            <a href="https://github.com/PhysiBoSS-Models">Model library</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="silicospace">
+          <div class="ecosystem-tool">
+            <h3>SiliCoSpace</h3>
+            <div class="ecosystem-links">
+              <a href="https://silicospace.com/playground/">Public recordings</a>
+              <a href="https://silicospace.com/">Project and scope</a>
+            </div>
+          </div>
+          <p>Publishes 2D and 3D developmental simulations to scrub, slice and color by cell fate, signaling or abstract voltage. The model abstracts ion flux and channel kinetics.</p>
+          <div class="ecosystem-use">
+            <p><strong>Public replay.</strong> We verified access to the playground page and the versioned recording index. The engine source link currently returns 404. A reusable engine release and a PhysiCell import route remain unverified.</p>
+            <a href="https://storage.googleapis.com/cells-sim-runs/public/v19/manifest.json">Recording index</a>
           </div>
         </article>
         <article class="ecosystem-entry" id="leanbio">
@@ -86,7 +116,7 @@
       </section>
 
       <section class="ecosystem-group" id="view" aria-labelledby="view-title">
-        <h2 id="view-title">View simulated cells and fields</h2>
+        <h2 id="view-title">View simulations in 3D and XR</h2>
         <article class="ecosystem-entry" id="simularium">
           <div class="ecosystem-tool">
             <h3>Simularium</h3>
@@ -101,6 +131,36 @@
             <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11211762/">Studio paper, Fig. 18</a>
           </div>
         </article>
+        <article class="ecosystem-entry" id="molstar">
+          <div class="ecosystem-tool">
+            <h3>Mol* WebXR</h3>
+            <div class="ecosystem-links">
+              <a href="https://molstar.org/viewer/">Web viewer</a>
+              <a href="https://molstar.org/xr/">Quest demos</a>
+            </div>
+          </div>
+          <p>A molecular viewer with WebXR and a reader for Simularium trajectories. PhysiCell XML/MAT outputs can reach it through a Simularium export.</p>
+          <div class="ecosystem-use">
+            <p><strong>Headset demo and documented import.</strong> The Mol* authors tested molecular scenes on standalone Quest 3. The Simularium reader is public. Their current XR notes also flag near/far clipping as unavailable. Viewing a converted PhysiCell run on Quest remains an end-to-end check.</p>
+            <a href="https://github.com/molstar/molstar/blob/10ebfdfeb2e398c85d8bf1a0647f8e2b2f788792/packages/plugin/core/src/state/formats/particles/simularium.ts">Trajectory support</a>
+            <a href="https://simularium.allencell.org/tutorial">PhysiCell conversion</a>
+          </div>
+        </article>
+        <article class="ecosystem-entry" id="nveil">
+          <div class="ecosystem-tool">
+            <h3>NVEIL / DIVE</h3>
+            <div class="ecosystem-links">
+              <a href="https://www.nveil.com/">Platform</a>
+              <a href="https://github.com/nveil-ai/nveil">Community Edition</a>
+            </div>
+          </div>
+          <p>General scientific visualization with a native PhysiCell XML/MAT connector. Its open-source edition converts saved cells and substrate fields to CSV for analysis and display.</p>
+          <div class="ecosystem-use">
+            <p><strong>Reported VR use and tested import.</strong> Linksium records lab use of NVEIL’s earlier XR software with PhysiCell tumor simulations. We ran the current connector on two public snapshots. Headset support in the current release remains unverified.</p>
+            <a href="https://www.linksium.fr/en/projects/dive">Reported lab use</a>
+            <a href="https://www.nveil.com/update-dashboards-timeline-sdk/">Current connector</a>
+          </div>
+        </article>
         <article class="ecosystem-entry" id="pcdl-paraview">
           <div class="ecosystem-tool">
             <h3>pcdl &amp; ParaView</h3>
@@ -109,10 +169,11 @@
               <a href="https://www.paraview.org/">ParaView</a>
             </div>
           </div>
-          <p>Read PhysiCell XML/MAT outputs in Python and export cell glyphs and substrate fields for VTK-based visualization.</p>
+          <p>Read PhysiCell XML/MAT in Python and export cells and substrates to VTK. ParaView also has a maintainer-provided PhysiCell reader and a separate desktop XR plugin.</p>
           <div class="ecosystem-use">
             <p><strong>Tested exchange.</strong> We checked coordinates and fields in two exported snapshots. In the tested exporter, adjacent large IDs could collapse in float32, so a separate exact ID mapping matters for tracking.</p>
-            <a href="https://github.com/PhysiCell-Tools/vis3D/tree/main/ParaView">Maintainer’s ParaView workflow</a>
+            <a href="https://github.com/PhysiCell-Tools/vis3D/blob/main/ParaView/README.md">PhysiCell reader</a>
+            <a href="https://www.kitware.com/paraview-5-12-0-release-notes/">XR plugin</a>
           </div>
         </article>
       </section>
@@ -156,6 +217,17 @@
             <a href="https://pertzlab.github.io/arcos-gui/Usage/#sample-data">Sample data</a>
           </div>
         </article>
+        <article class="ecosystem-entry" id="leverjs">
+          <div class="ecosystem-tool">
+            <h3>LEVERJS</h3>
+            <div class="ecosystem-links"><a href="https://bioimage.coe.drexel.edu/mp/leverjs/">Viewer and project</a></div>
+          </div>
+          <p>Links time-lapse 3D microscopy and cell reconstructions to object-level data in the browser.</p>
+          <div class="ecosystem-use">
+            <p><strong>Published lab demonstration.</strong> Pertz Lab shows nuclei, cell position and a selected ERK activity trace in a 3D mammary acinus. The reporter measures signaling activity.</p>
+            <a href="https://www.pertzlab.net/movies">Cell Cinema</a>
+          </div>
+        </article>
         <article class="ecosystem-entry" id="fiji-imaris">
           <div class="ecosystem-tool">
             <h3>Fiji &amp; Imaris</h3>
@@ -190,10 +262,21 @@
       <details class="ecosystem-checks">
         <summary>How we checked the example data</summary>
         <ul>
+          <li><strong>NVEIL.</strong> Its v0.4.7 converter matched all numeric values from two public PhysiCell snapshots with 128 and 125 cells and 1,331 voxels each. The snapshot time was read from XML and absent from the CSV columns, so the CSVs need their source metadata for a time-series join. <a href="https://github.com/nveil-ai/nveil/blob/v0.4.7/connectors/src/connectors/physicell/converter.py">Pinned converter</a> · <a href="https://github.com/elmbeech/physicelldataloader/tree/04e7525feb1348b7619d03576733dc8be5e6f7a9/jakku/toolsiuc_tools/pcdl/test-data">Input fixtures</a></li>
           <li><strong>PhysiCell to VTK.</strong> We exported two XML/MAT snapshots with pcdl 4.1.9 and read them back with VTK 9.3.1. Sampled glyph and field values agreed within export precision. IDs 16,777,216 and 16,777,217 collapsed to the same value in the tested float32 array.</li>
           <li><strong>Rühl Fig. 6c.</strong> We parsed 9,930 values from the workbook. Its timestamps increment by 0.2 s, and the imaging methods give a 4 Hz acquisition rate. The appropriate movie-to-workbook time mapping remains unresolved.</li>
           <li><strong>ARCOS.</strong> In the bundled MDCK demo, native pixels and zero frame offset gave the best agreement between the track measurements and the processed image among the tested transforms. This check covers the processed example. <a href="https://github.com/pertzlab/arcos-gui/blob/0dd9998d3f10d128c3c552285610051d2b7d1228/src/arcos_gui/sample_data/_sample_data.py">Pinned sample loader</a></li>
           <li><strong>Allen EMT.</strong> In specimen 3500006256_19, OME-Zarr metadata showed 121 frames in the raw image and 120 in the nuclear labels. A per-frame correspondence is needed before assuming an automatic overlay is valid.</li>
+        </ul>
+      </details>
+
+      <details class="ecosystem-checks">
+        <summary>More tools for specific inputs</summary>
+        <ul>
+          <li><strong>Other tissue models.</strong> Morpheus combines spatial tissue simulation and fields with a shareable model definition. Its public M0007 example concerns tumor spheroid growth. <a href="https://morpheus.gitlab.io/model/m0007/">Morpheus model</a></li>
+          <li><strong>Electrical solver.</strong> The open-source Python <code>bioelectrics</code> library models electrochemical dynamics on an input graph and publishes numerical comparisons. A growing PhysiCell model would need its own benchmark. <a href="https://github.com/tlcdv/bioelectrics">Project and validation</a></li>
+          <li><strong>Lifetime imaging.</strong> PhasorPy computes phasor representations of lifetime data. Turning an optical signal into membrane voltage requires sensor-specific calibration, as shown in the VF-FLIM study. <a href="https://www.phasorpy.org/">PhasorPy</a> · <a href="https://elifesciences.org/articles/44522">VF-FLIM study</a></li>
+          <li><strong>Multichannel microscopy.</strong> MoBIE combines 2D and 3D images, segmentation labels and feature tables, with a published workflow for sharing large image data. <a href="https://mobie.github.io/">MoBIE</a> · <a href="https://www.nature.com/articles/s41592-023-01776-4">Published workflow</a></li>
         </ul>
       </details>
 
